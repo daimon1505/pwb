@@ -6,7 +6,7 @@ A light, pastel, shoujo-inspired worldbuilding prototype built with React, Vite,
 
 ## Features
 
-- A neighborhood with a school, mall, café, noodle restaurant, bakery, bookshop, florist, boutique, houses, and apartments.
+- A neighborhood with a school, mall, café, noodle restaurant, bakery, library, florist, boutique, houses, and apartments.
 - Permanent school and home signs, plus hover names for other buildings.
 - An enterable bedroom with seasonal lighting, bedding, and decorations.
 - Neighborhood overview and ground-level street view.
@@ -20,8 +20,22 @@ A light, pastel, shoujo-inspired worldbuilding prototype built with React, Vite,
 - Distance-driven and ambient-occlusion shader options.
 - Collapsible control sections.
 - Firebase email/password authentication and basic user profiles.
+- Player name and appearance, developer-curated neighbors, shared activities, brief branching conversations, friendship, and optional romantic interest.
 
-The neighborhood is constructed procedurally from a fixed layout. This is an exploration and simulation prototype; NPC stories, quests, shopping, and other building interiors are not implemented.
+The neighborhood is constructed procedurally from a fixed layout. This is an exploration and simulation prototype; extended NPC stories, quests, shopping, and free movement inside shops are not implemented. Three authored indoor encounters are available through their neighborhood buildings.
+
+## Characters and relationships
+
+Use the right-side tabs to switch between **World building** and **Characters & story**. In the story tab, choose your name, hairstyle, skin tone, hair color, and outfit with a live voxel preview. The same tab shows shared moments, friendship levels, visit counts, and recent memories. Tab switches preserve your setup and progress; on a phone, the tabbed panel sits below the game. You can edit your name and appearance later. Your avatar appears in the neighborhood and bedroom; street view follows you as you walk with WASD/arrows or the on-screen controls. Appearance and walking position remain consistent when you switch views during the visit.
+
+- The neighbors now have matching 3D portraits and distinct cube-built models: Jane with long hair, Theo with a blue jacket, and Mina with a bob. Activity props belong to the indoor tables.
+- **Jane:** eat ramen in a booth inside Moonlight Noodles during day, dusk, or night.
+- **Theo:** read at Little Chapter Library at dawn or during the day.
+- **Mina:** take a break at the window table inside Peach Blossom Café during day or dusk.
+
+Click a meeting building or its rooftop marker, or use the character’s activity card in the story tab. The main game frame opens a visual-novel-style scene: the neighbor sits across a table from you inside the location, and your voxel portrait sits at the left of a translucent dialogue box along the bottom. Read dialogue, choose a response, and use **Continue** to move from your spoken reply to theirs. **Conversation history** opens the transcript inside the same frame. Completing an activity adds friendship once per character per simulated day; leaving early does not. The calendar pauses until you leave the story scene, including its closing dialogue. You can switch sidebar tabs during a conversation; world controls stay paused until you return. After one previous shared activity, Jane and Theo can accept an optional date invitation. Mina's route is friendship-only. Romance always requires your explicit choice.
+
+Use **+1 day** after finishing to revisit, or meet a different character. Relationships and player identity survive switching between room and neighborhood, but reset on reload. Dialogue is authored, not generated. Players cannot edit the cast; developers curate it in [the roster](my-app/src/characters/roster.js), following the [character guide](my-app/docs/CHARACTERS.md).
 
 ## Run locally
 
@@ -149,9 +163,10 @@ npm run dev      # Development server
 npm run build    # Production output in dist/
 npm run preview  # Serve the production build locally
 npm run lint     # ESLint across the project
+npm test         # Character dialogue and relationship rules
 ```
 
-There is no dedicated automated test script in `my-app/package.json` yet. The build currently emits a large-bundle advisory. Full-project lint has previously reported unused variables and empty catch blocks in the legacy `my-app/src/GeoCanvas.jsx`; it is not used by the current world interface.
+`npm test` runs the character dialogue and relationship tests. The build currently emits a large-bundle advisory. Full-project lint has previously reported unused variables and empty catch blocks in the legacy `my-app/src/GeoCanvas.jsx`; it is not used by the current world interface.
 
 `my-app/firebase.json` configures Firebase Hosting to serve `dist/` with an SPA fallback to `index.html`. Building does not deploy the site.
 

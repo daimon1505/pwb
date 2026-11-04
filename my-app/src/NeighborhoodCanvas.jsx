@@ -1,3 +1,6 @@
+import { createMeetingPlaces, createPlayerScene } from './characters/scene.js'
+import { characters } from './characters/roster.js'
+import { venues, venueForPlace } from './characters/venues.js'
 import { createStreetView } from './streetView'
 import { createWeatherScene } from './weatherScene'
 import { createWorldShaders } from './worldShaders'
@@ -7,7 +10,9 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls'
 import { getSolarState } from './solarCycle'
 
 // All architecture is assembled on the same quarter-unit voxel grid.
-export default function NeighborhoodCanvas({ season, dayPhase, onEnterRoom, shaderMode, weather, simulation, voxelDensity, renderResolution, streetView, onExitStreet, houseOptions, streetLightOptions }) {
+export default function NeighborhoodCanvas({ player, playerPoseRef, season, dayPhase, timeOfDay, onMeetCharacter, onEnterRoom, shaderMode, weather, simulation, voxelDensity, renderResolution, streetView, onExitStreet, houseOptions, streetLightOptions }) {
+  const meetRef = useRef(onMeetCharacter)
+  useEffect(() => { meetRef.current = onMeetCharacter }, [onMeetCharacter])
   const streetRef = useRef(null)
   const exitStreetRef = useRef(onExitStreet)
   useEffect(() => { exitStreetRef.current = onExitStreet }, [onExitStreet])
@@ -69,8 +74,8 @@ export default function NeighborhoodCanvas({ season, dayPhase, onEnterRoom, shad
     block(-.5, .25, -8, 1.75, .25, 14.5, '#777582')
     for (const z of [-1.25, 1.25]) block(-13, .25, z, 26, .25, .5, '#e5d8cc')
     for (const x of [-1, 1.25]) block(x, .25, -6.5, .5, 13 / 52, 13, '#e5d8cc')
-    for (let x = -7.5; x < 8; x += 1.5) block(x, .5, 0, .75, .25, .25, '#eddfbd')
-    for (let i = 0; i < 5; i++) block(1.75 + i * .5, .5, -.75, .25, .25, 2, '#f4ebd9')
+    for (let x = -7.5; x < 8; x += 1.5) block(x, .5, 0, .75, .015, .25, '#eddfbd')
+    for (let i = 0; i < 5; i++) block(1.75 + i * .5, .5, -.75, .25, .015, 2, '#f4ebd9')
 
     function windows(x, y, z, columns, rows, house = false) {
       for (let row = 0; row < rows; row++) for (let col = 0; col < columns; col++) {
@@ -173,9 +178,29 @@ export default function NeighborhoodCanvas({ season, dayPhase, onEnterRoom, shad
         block(x,.75,z+3,.5,.5,.5,'flower')
       }
     }
-    storefront('Peach Blossom Café',-12,-5.5,'#efc7b7','#d999b4',true)
-    storefront('Moonlight Noodles',8.75,-5.5,'#e6d4b0','#b8919f',true)
-    storefront('Little Chapter Bookshop',-12,-11.25,'#bfcdd4','#8b9fb7')
+    for (const venue of Object.values(venues)) {
+      const [x, z] = venue.position
+      storefront(venue.name, x, z, venue.color, venue.accent, venue.id === 'cafe')
+      // A paved entry and visible shop details connect each activity to its building.
+      block(x+2.1,.49,z+2.75,.8,.04,1.15,'#f3e5cf')
+      if (venue.id === 'noodles') {
+        for (const lx of [.25, 1, 1.75]) {
+          block(x+lx,1.7,z+2.9,.28,.5,.28,'#e6aa8c')
+          block(x+lx+.08,1.62,z+2.98,.12,.12,.12,'#8a5660')
+        }
+        // A voxel bowl sign above the ramen shop.
+        block(x+.7,3.1,z+1,.95,.3,.6,'#f5e4c3')
+        block(x+.8,3.4,z+1.05,.75,.05,.5,'#c79c66')
+        for (const dx of [.9,1.15]) block(x+dx,3.4,z+1.15,.07,.5,.07,'#805b47')
+      } else if (venue.id === 'library') {
+        // A small public library with book displays and a reading bench.
+        for (let i=0;i<5;i++) block(x+.3+i*.3,1.1,z+2.78,.2,.65+(i%2)*.15,.15,['#b789a2','#8b9fb7','#d9be8e'][i%3])
+        block(x+.35,.65,z+3.05,1.25,.15,.4,'#b59179')
+        for(const dx of [.45,1.35]) block(x+dx,.5,z+3.1,.12,.15,.25,'#9b7b69')
+        block(x+.55,3.1,z+.9,.85,.12,.65,'#8b9fb7')
+        block(x+.6,3.22,z+.95,.75,.08,.55,'#fff0d6')
+      }
+    }
     storefront('Petal & Stem Florist',-7.5,-11.25,'#c7d8be','#9bad8c')
     storefront('Sugar Cloud Bakery',-3,-11.25,'#ead0db','#cea1c1',true)
     storefront('Ribbon Boutique',1.5,-11.25,'#d4c7df','#a495ba')
@@ -255,28 +280,38 @@ export default function NeighborhoodCanvas({ season, dayPhase, onEnterRoom, shad
       scene.add(bulb, light, target); streetBulbs.push(bulb); streetLights.push(light)
     }
     scene.add(sunlight, hemisphere)
-    worldRef.current = { scene, meshes, sunlight, hemisphere, streetLights, streetBulbs }
+    const playerScene = createPlayerScene(scene)
+    playerScene.setPose(playerPoseRef.current)
+    const characterScene = createMeetingPlaces(scene)
+    worldRef.current = { scene, meshes, sunlight, hemisphere, streetLights, streetBulbs, characterScene, playerScene }
     const raycaster = new THREE.Raycaster()
     function hit(event) {
       const rect = renderer.domElement.getBoundingClientRect()
       raycaster.setFromCamera(new THREE.Vector2((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1), camera)
-      return raycaster.intersectObjects([...meshes, ...houseMeshes.filter((mesh) => mesh.isSprite)].filter((mesh) => mesh.visible), false)[0]?.object.userData.place
+      return raycaster.intersectObjects([...characterScene.pickables, ...meshes, ...houseMeshes.filter((mesh) => mesh.isSprite)].filter((mesh) => mesh.visible), false)[0]?.object.userData.place
     }
     let down
     const pointerDown = (event) => { down = [event.clientX, event.clientY] }
     const pointerUp = (event) => {
-      if (down && Math.hypot(event.clientX - down[0], event.clientY - down[1]) < 6 && hit(event) === 'Your house') enterRef.current()
+      if (down && Math.hypot(event.clientX - down[0], event.clientY - down[1]) < 6) {
+        const target = hit(event)
+        if (target === 'Your house') enterRef.current()
+        const venue = venueForPlace(target)
+        const neighbor = venue && characters.find((character) => character.venueId === venue.id)
+        if (neighbor) meetRef.current(neighbor.id)
+      }
       down = null
       pointerMove(event)
     }
     const hideTooltip = () => { if (tooltipRef.current) tooltipRef.current.hidden = true }
     const pointerMove = (event) => {
       const name = hit(event)
-      renderer.domElement.style.cursor = name === 'Your house' ? 'pointer' : 'grab'
+      renderer.domElement.style.cursor = name === 'Your house' || venueForPlace(name) ? 'pointer' : 'grab'
       const tooltip = tooltipRef.current
       if (!tooltip) return
       tooltip.hidden = !name || name === 'Your house' || name === 'School' || !!down
-      tooltip.textContent = name || ''
+      const venue = venueForPlace(name)
+      tooltip.textContent = venue ? `Visit ${venue.name} · Meet ${characters.find((character) => character.venueId === venue.id)?.name} inside` : name || ''
       const rect = mount.getBoundingClientRect()
       tooltip.style.left = `${Math.max(8,Math.min(event.clientX-rect.left+14,mount.clientWidth-230))}px`
       tooltip.style.top = `${Math.max(8,event.clientY-rect.top-42)}px`
@@ -296,11 +331,30 @@ export default function NeighborhoodCanvas({ season, dayPhase, onEnterRoom, shad
     }
     qualityRef.current = (resolution) => { renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2) * resolution / 100); resize() }
     const observer = new ResizeObserver(resize); observer.observe(mount); resize()
-    const street = createStreetView(camera, controls, renderer.domElement, () => exitStreetRef.current())
+    const cameraRay = new THREE.Raycaster()
+    const street = createStreetView(camera, controls, renderer.domElement, () => exitStreetRef.current(), {
+      initialPose: playerPoseRef.current,
+      onPose(pose) { playerPoseRef.current = pose; playerScene.setPose(pose) },
+      resolveCamera(target, desired) {
+        const candidate = desired.clone()
+        const visibleMeshes = meshes.filter((mesh) => mesh.visible)
+        // Raise the follow camera above a roof before moving it close to the player.
+        for (let attempt = 0; attempt < 4; attempt++) {
+          const direction = candidate.clone().sub(target)
+          const distance = direction.length()
+          cameraRay.set(target, direction.normalize()); cameraRay.far = distance
+          const obstacle = cameraRay.intersectObjects(visibleMeshes, false)[0]
+          if (!obstacle) return candidate
+          if (attempt === 3) return target.clone().addScaledVector(direction, Math.max(.15, obstacle.distance - .2))
+          candidate.y += 1.5
+        }
+        return candidate
+      },
+    })
     streetRef.current = street
     let previousTime = performance.now()
     let frame
-    const draw = () => { const now = performance.now(); street.tick(Math.min(.05,(now-previousTime)/1000)); previousTime=now; if (controls.enabled) controls.update(); const current = weatherRef.current; const atmosphere = current ? weatherScene.update(current.weather, current.simulation, current.season) : null; shaders.render(atmosphere); frame = requestAnimationFrame(draw) }; draw()
+    const draw = () => { const now = performance.now(); const dt = Math.min(.05,(now-previousTime)/1000); street.tick(dt); playerScene.animate(dt); previousTime=now; if (controls.enabled) controls.update(); const current = weatherRef.current; const atmosphere = current ? weatherScene.update(current.weather, current.simulation, current.season) : null; shaders.render(atmosphere); frame = requestAnimationFrame(draw) }; draw()
     return () => {
       street.dispose(); streetRef.current = null
       cameraStateRef.current = { position: camera.position.clone(), target: controls.target.clone() }
@@ -315,11 +369,13 @@ export default function NeighborhoodCanvas({ season, dayPhase, onEnterRoom, shad
       geometry.dispose(); meshes.forEach((mesh) => { mesh.dispose(); mesh.material.dispose() })
       bulbGeometry.dispose(); streetBulbs.forEach((bulb) => bulb.material.dispose())
       textures.forEach((texture) => texture.dispose()); labelMaterials.forEach((material) => material.dispose())
+      playerScene.dispose()
+      characterScene.dispose()
       weatherScene.dispose()
       shaders.dispose(); shadersRef.current = null
       renderer.dispose(); renderer.domElement.remove(); worldRef.current = null
     }
-  }, [voxelDensity, houseOptions])
+  }, [voxelDensity, houseOptions, playerPoseRef])
 
   useEffect(() => {
     const world = worldRef.current
@@ -358,11 +414,15 @@ export default function NeighborhoodCanvas({ season, dayPhase, onEnterRoom, shad
     })
   }, [dayPhase, season, streetLightOptions, voxelDensity, houseOptions])
 
+  useEffect(() => { worldRef.current?.playerScene.setPlayer(player); streetRef.current?.setPlayerVisible(!!player) }, [player, voxelDensity, houseOptions])
+
+  useEffect(() => { worldRef.current?.characterScene.update(timeOfDay) }, [timeOfDay, voxelDensity, houseOptions])
+
   useEffect(() => { shadersRef.current?.setMode(shaderMode) }, [shaderMode, voxelDensity, houseOptions])
 
   useEffect(() => { qualityRef.current?.(renderResolution) }, [renderResolution, voxelDensity, houseOptions])
 
-  useEffect(() => { streetRef.current?.setMode(streetView) }, [streetView, voxelDensity, houseOptions])
+  useEffect(() => { streetRef.current?.setMode(streetView); worldRef.current?.playerScene.setFollowing(streetView) }, [streetView, voxelDensity, houseOptions])
 
-  return <div ref={mountRef} className="room-canvas" role="group" aria-label={`Voxel neighborhood in ${season.name.toLowerCase()}, with a school, mall, cafés, restaurants, shops, and houses. Hover over buildings to see their names. Use the Enter your room button to go inside.`}>{streetView && <div className="street-controls" aria-label="Street view movement"><span>Street view · Drag to look · WASD to walk · Esc to exit</span><div>{[['left','↶ Turn left'],['forward','↑ Walk forward'],['right','Turn right ↷'],['strafeLeft','← Step left'],['back','↓ Walk back'],['strafeRight','Step right →']].map(([action,label]) => <button key={action} type="button" onClick={() => streetRef.current?.action(action)}>{label}</button>)}</div></div>}<div ref={tooltipRef} className="place-tooltip" role="tooltip" hidden />{unavailable && <p className="graphics-fallback">The neighborhood needs WebGL. Please enable hardware acceleration to view it. You can still choose a season and enter your room.</p>}</div>
+  return <div ref={mountRef} className="room-canvas" role="group" aria-label={`Voxel neighborhood in ${season.name.toLowerCase()}, with a school, mall, library, café, ramen shop, and houses. Click the library, café, or ramen shop to meet a neighbor inside. Use the Enter your room button to go inside.`}>{streetView && <div className="street-controls" aria-label="Street view movement"><span>{player ? 'Follow your character · Drag to turn · WASD to walk · Esc to exit' : 'Street view · Drag to look · WASD to walk · Esc to exit'}</span><div>{[['left','↶ Turn left'],['forward','↑ Walk forward'],['right','Turn right ↷'],['strafeLeft','← Step left'],['back','↓ Walk back'],['strafeRight','Step right →']].map(([action,label]) => <button key={action} type="button" onClick={() => streetRef.current?.action(action)}>{label}</button>)}</div></div>}<div ref={tooltipRef} className="place-tooltip" role="tooltip" hidden />{unavailable && <p className="graphics-fallback">The neighborhood needs WebGL. Please enable hardware acceleration to view it. You can still choose a season and enter your room.</p>}</div>
 }

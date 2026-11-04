@@ -1,14 +1,20 @@
 # World rules — The season you call home
 
-Last checked against the implementation: October 7, 2026.
+Original world guide: October 7, 2026. Character encounter and avatar rules added November 4, 2026. See [FEATURES.md](../FEATURES.md) for the later time and house controls.
 
 This document describes the current playable prototype, including its limits. Earlier game ideas are not rules unless implemented here. The source files linked below remain the authority when behavior changes.
+
+## Character encounters
+
+Create your player identity in the right-side **Characters & story** tab, then click a meeting building or an activity card. Jane shares ramen inside Moonlight Noodles, Theo reads at Little Chapter Library, and Mina takes a window-seat break inside Peach Blossom Café. Availability follows the day/night cycle. Activities appear as voxel vignettes in the main game frame: the neighbor sits opposite you at an indoor table, while your portrait overlaps the left side of the bottom dialogue box. Choose a reply and use Continue to hear the other character. The calendar stays paused until the story frame is left, and completing one grants 10 friendship points once per character per absolute simulated day. At 10 points you are acquaintances, at 20 friends, and at 40 close friends. Romance-enabled characters offer a date invitation after a previous completed activity; friendship never automatically becomes romance.
+
+Leaving an activity early awards no progress. Player identity and relationships remain across view changes but reset on reload. Cast editing is developer-only, through the source roster. See [the character guide](docs/CHARACTERS.md) for complete rules and curation.
 
 ## 1. World and starting state
 
 You explore a pastel voxel neighborhood and can enter your furnished bedroom. The world uses second-person wording: “your house,” “your room,” and “your neighborhood.”
 
-The neighborhood layout is fixed. Code constructs its shapes procedurally, but each session does not generate a different town. There is currently no character avatar, NPC schedule, dialogue, relationship system, quest, shopping transaction, scoring, or win condition.
+The neighborhood layout is fixed. Code constructs its shapes procedurally, but each session does not generate a different town. The player has a chosen name and visible voxel avatar, with independent appearance choices. The avatar appears outdoors and in the bedroom; street view follows it while walking. Developer-curated neighbors have fixed locations and time-of-day availability, brief authored dialogue, friendship, and optional romantic interest. There are no autonomous walking schedules, quests, shopping transactions, or win conditions.
 
 On a fresh page load:
 
@@ -34,10 +40,10 @@ On a fresh page load:
 | Your house | Permanent **YOUR HOUSE ↗** sign; click the house or sign to enter your room |
 | School | Permanent **SCHOOL** sign; exterior only |
 | Petal Mall | Name on hover; exterior only |
-| Peach Blossom Café | Name on hover; exterior only |
-| Moonlight Noodles | Name on hover; exterior only |
+| Peach Blossom Café | **CAFÉ · Mina** marker; click the building or marker for an indoor café break |
+| Moonlight Noodles | **RAMEN · Jane** marker; click the building or marker for ramen inside |
 | Sugar Cloud Bakery | Name on hover; exterior only |
-| Little Chapter Bookshop | Name on hover; exterior only |
+| Little Chapter Library | **LIBRARY · Theo** marker; click the building or marker for the reading table |
 | Petal & Stem Florist | Name on hover; exterior only |
 | Ribbon Boutique | Name on hover; exterior only |
 | Maple House | Name on hover; exterior only |
@@ -60,7 +66,8 @@ The original decorative flower-bed blocks in front of your house were removed. P
 - **Neighborhood** returns outside.
 - Season, shader, resolution, simulation settings, and simulation progress are shared between both views.
 - Simulations can continue while you are inside, even when their neighborhood effects are not visible.
-- Buildings other than your house have no enterable interiors yet.
+- The ramen shop, library, and café open authored indoor conversation scenes. These are seated activities, without free movement through the interior. Their cards in **Characters & story** offer the same entry using the keyboard.
+- The right-side tabs switch between world controls and character/story progress. World controls pause during a conversation; tabs remain available. On mobile, the tabbed panel sits below the game.
 
 ![Your bedroom in spring, with a lilac quilt, desk flowers, and blossoms outside the window.](docs/images/room-spring.png)
 

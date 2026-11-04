@@ -1,5 +1,9 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useReducer, useCallback } from 'react'
 import './App.css'
+import RoleplayPanel from './RoleplayPanel'
+import StoryFrame from './StoryFrame'
+import { getCharacter, isAvailable } from './characters/roster.js'
+import { initialSocialState, socialReducer, relationshipFor } from './characters/relationships.js'
 import ControlSection from './ControlSection'
 import WeatherControls from './WeatherControls'
 import { initialWeather, initialSimulation, stepWeather, resetSimulation } from './weatherSimulation'
@@ -16,6 +20,14 @@ import { getSolarState } from './solarCycle'
 const DAY_DURATION_MS = 5 * 60 * 1000
 
 function App() {
+  const previewRef = useRef(null)
+  const panelRef = useRef(null)
+  const panelScrollRef = useRef({ world: 0, story: 0 })
+  const playerPoseRef = useRef({ x: -5, y: .5, z: .6, yaw: 0, moving: false })
+  const [social, dispatchSocial] = useReducer(socialReducer, initialSocialState)
+  const [worldDay, setWorldDay] = useState(0)
+  const [panelTab, setPanelTab] = useState('world')
+  const conversationPaused = !!social.encounter
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [authError, setAuthError] = useState('')
@@ -49,7 +61,8 @@ function App() {
   const [user, setUser] = useState(null)
   const updateHouse = (key, value) => setHouseOptions((current) => ({ ...current, [key]: value }))
   const updateStreetLights = (key, value) => setStreetLightOptions((current) => ({ ...current, [key]: value }))
-  const syncSimulationClock = (totalDays) => {
+  const syncSimulationClock = useCallback((totalDays) => {
+    setWorldDay(Math.floor(totalDays))
     setDayPhase(((totalDays % 1) + 1) % 1)
     setSeasonDay(Math.floor(totalDays) % 90 + 1)
     const epoch = Math.floor(totalDays / 90)
@@ -58,8 +71,9 @@ function App() {
       setSeasonIndex((current) => ((current + steps) % seasons.length + seasons.length) % seasons.length)
     }
     seasonEpochRef.current = epoch
-  }
+  }, [autoSeasons])
   const fastForwardDays = (days) => {
+    if (conversationPaused) return
     simulatedDaysRef.current += days
     syncSimulationClock(simulatedDaysRef.current)
   }
@@ -76,6 +90,7 @@ useEffect(() => {
 }, [weather, season.id])
 
 useEffect(() => {
+  if (conversationPaused) return
   let previous = performance.now()
   const updateClock = () => {
     const now = performance.now()
@@ -85,7 +100,7 @@ useEffect(() => {
   }
   const timer = setInterval(updateClock, 200)
   return () => clearInterval(timer)
-}, [timeSpeed, autoSeasons])
+}, [timeSpeed, conversationPaused, syncSimulationClock])
 
 async function handleAuthentication(action) {
   setAuthError('')
@@ -114,6 +129,38 @@ useEffect(() => {
 
   return unsubscribe
 }, [])
+
+  function selectPanel(tab) {
+    if (tab === panelTab) return
+    panelScrollRef.current[panelTab] = panelRef.current?.scrollTop ?? 0
+    setPanelTab(tab)
+    requestAnimationFrame(() => { if (panelRef.current) panelRef.current.scrollTop = panelScrollRef.current[tab] })
+  }
+
+  function startEncounter(characterId) {
+    selectPanel('story')
+    dispatchSocial({ type: 'start', characterId, day: worldDay, timeOfDay, view })
+    setStreetView(false)
+    requestAnimationFrame(() => {
+      if (!social.player) document.querySelector('.player-form input')?.focus()
+      else if (isAvailable(getCharacter(characterId), timeOfDay) && relationshipFor(social, characterId).lastDay !== worldDay) previewRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      else document.querySelector(`[data-character="${characterId}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    })
+  }
+
+  function switchPanel(event) {
+    const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End']
+    if (!keys.includes(event.key)) return
+    event.preventDefault()
+    const next = event.key === 'Home' ? 'world' : event.key === 'End' ? 'story' : panelTab === 'world' ? 'story' : 'world'
+    selectPanel(next)
+    document.getElementById(`tab-${next}`)?.focus()
+  }
+
+  function leaveEncounter() {
+    dispatchSocial({ type: 'leave' })
+    requestAnimationFrame(() => previewRef.current?.focus({ preventScroll: true }))
+  }
 
   return (
     <div className="app-root">
@@ -178,11 +225,11 @@ useEffect(() => {
 </section>
       <div className="app-body">
         <main className="canvas-area">
-          <div className="canvas-heading"><div><span className="section-label">Your little world</span><strong>{view === 'room' ? 'Your room' : 'Your neighborhood'}</strong></div><span className="resolution-readout">{season.name} · {timeOfDay}</span></div>
-          <nav className="world-navigation" aria-label="Explore your world"><button type="button" aria-pressed={view === 'neighborhood'} onClick={() => setView('neighborhood')}>← Neighborhood</button><button type="button" aria-pressed={view === 'room'} onClick={() => setView('room')}>Enter your room ↗</button>{view === 'neighborhood' && <button type="button" aria-pressed={streetView} onClick={() => setStreetView(!streetView)}>{streetView ? 'Exit street view' : 'Enter street view'}</button>}</nav>
-          <div className="preview-stage">
-            {view === 'room' ? <RoomCanvas dayPhase={dayPhase} renderResolution={renderResolution} weather={weather} simulation={simulation} shaderMode={shaderMode} season={season} /> : <NeighborhoodCanvas dayPhase={dayPhase} houseOptions={houseOptions} streetLightOptions={streetLightOptions} streetView={streetView} onExitStreet={() => setStreetView(false)} voxelDensity={voxelDensity} renderResolution={renderResolution} weather={weather} simulation={simulation} shaderMode={shaderMode} season={season} onEnterRoom={() => setView('room')} />}
-            <div className={`world-hud ${timeOfDay.toLowerCase()}`} role="status" aria-live="polite" aria-label={`${season.name}, day ${seasonDay} of 90, ${timeOfDay}, ${Math.round(dayPhase * 100)} percent through the day and night cycle`}>
+          <div className="canvas-heading"><div><span className="section-label">Your little world</span><strong>{social.encounter ? getCharacter(social.encounter.characterId).location : view === 'room' ? 'Your room' : 'Your neighborhood'}</strong></div><span className="resolution-readout">{season.name} · {timeOfDay}</span></div>
+          <nav className="world-navigation" aria-label="Explore your world"><button type="button" disabled={conversationPaused} aria-pressed={view === 'neighborhood'} onClick={() => setView('neighborhood')}>← Neighborhood</button><button type="button" disabled={conversationPaused} aria-pressed={view === 'room'} onClick={() => setView('room')}>Enter your room ↗</button>{view === 'neighborhood' && <button type="button" disabled={conversationPaused} aria-pressed={streetView} onClick={() => setStreetView(!streetView)}>{streetView ? 'Exit street view' : 'Enter street view'}</button>}</nav>
+          <div ref={previewRef} id="game-preview" tabIndex={-1} className={`preview-stage${social.encounter ? ' story-active' : ''}`}>
+            {social.encounter ? <StoryFrame key={`${social.encounter.characterId}:${social.encounter.day}`} state={social} dispatch={dispatchSocial} onLeave={leaveEncounter} /> : view === 'room' ? <RoomCanvas player={social.player} dayPhase={dayPhase} renderResolution={renderResolution} weather={weather} simulation={simulation} shaderMode={shaderMode} season={season} /> : <NeighborhoodCanvas player={social.player} playerPoseRef={playerPoseRef} timeOfDay={timeOfDay} onMeetCharacter={startEncounter} dayPhase={dayPhase} houseOptions={houseOptions} streetLightOptions={streetLightOptions} streetView={streetView} onExitStreet={() => setStreetView(false)} voxelDensity={voxelDensity} renderResolution={renderResolution} weather={weather} simulation={simulation} shaderMode={shaderMode} season={season} onEnterRoom={() => { if (!conversationPaused) setView('room') }} />}
+            {!social.encounter && <div className={`world-hud ${timeOfDay.toLowerCase()}`} role="status" aria-live="polite" aria-label={`${season.name}, day ${seasonDay} of 90, ${timeOfDay}, ${Math.round(dayPhase * 100)} percent through the day and night cycle`}>
               <div className="hud-cycle" title={`${timeOfDay} · ${Math.round(dayPhase * 100)}% through the cycle`}>
                 <div className="day-cycle-ring">
                   <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" pathLength="100" style={{ strokeDashoffset: 100 - dayPhase * 100 }} /></svg>
@@ -193,11 +240,20 @@ useEffect(() => {
               <div className="hud-divider" />
               <div className="hud-season"><span className="hud-season-symbol" aria-hidden="true">{season.symbol}</span><span><strong>{season.name}</strong><small>Day {seasonDay} of 90</small></span></div>
               <div className="hud-season-track" aria-hidden="true"><i style={{ width: `${seasonDay / 90 * 100}%` }} /></div>
-            </div>
+            </div>}
           </div>
-          <div className="canvas-footer"><span>{view === 'neighborhood' && streetView ? 'Drag to look · WASD / arrows to move · Esc to exit' : 'Drag to look around · Scroll to zoom'}</span><span>{view === 'room' ? 'Home, sweet home' : 'Hover for place names · Click your house to enter'}</span></div>
+          <div className="canvas-footer"><span>{social.encounter ? 'Choose a response · Continue to hear their reply' : view === 'neighborhood' && streetView ? 'Drag to look · WASD / arrows to move · Esc to exit' : 'Drag to look around · Scroll to zoom'}</span><span>{social.encounter ? 'A little moment together' : view === 'room' ? 'Home, sweet home' : 'Click a meeting place to visit · Click your house to enter'}</span></div>
         </main>
-        <aside className="side-panel">
+        <aside ref={panelRef} className="side-panel" aria-label="Game controls">
+          <div className="panel-tabs" role="tablist" aria-label="Game panels" onKeyDown={switchPanel}>
+            {[['world', 'World building'], ['story', 'Characters & story']].map(([id, title]) => <button key={id} type="button" role="tab" id={`tab-${id}`} aria-controls={`panel-${id}`} aria-selected={panelTab === id} tabIndex={panelTab === id ? 0 : -1} onClick={() => selectPanel(id)}>{title}</button>)}
+          </div>
+          <div role="tabpanel" id="panel-story" aria-labelledby="tab-story" hidden={panelTab !== 'story'}>
+          <RoleplayPanel state={social} dispatch={dispatchSocial} timeOfDay={timeOfDay} day={worldDay} view={view} onStart={startEncounter} onGoOutside={() => setView('neighborhood')} />
+          </div>
+          <div role="tabpanel" id="panel-world" aria-labelledby="tab-world" hidden={panelTab !== 'world'}>
+          {conversationPaused && <p className="panel-paused" role="status">World building is paused during your conversation. Return to the neighborhood to make changes.</p>}
+          <div inert={conversationPaused ? true : undefined}>
           <div className="panel-title"><span className="section-label">World building</span><h2>A neighborhood of your own</h2></div>
           <p className="panel-intro">School mornings, afternoons at the mall, and a room to come home to. Explore your little voxel neighborhood through the seasons.</p>
           <ControlSection title="Your house" value="Customize">
@@ -246,15 +302,16 @@ useEffect(() => {
               </select>
             </label>
             <div className="time-actions" aria-label="Fast forward time">
-              <button type="button" onClick={() => fastForwardDays(.5)}>Next day / night</button>
-              <button type="button" onClick={() => fastForwardDays(1)}>+1 day</button>
-              <button type="button" onClick={() => fastForwardDays(7)}>+7 days</button>
+              <button type="button" disabled={conversationPaused} onClick={() => fastForwardDays(.5)}>Next day / night</button>
+              <button type="button" disabled={conversationPaused} onClick={() => fastForwardDays(1)}>+1 day</button>
+              <button type="button" disabled={conversationPaused} onClick={() => fastForwardDays(7)}>+7 days</button>
             </div>
           </div>
           <fieldset className="season-options"><legend>Choose a season</legend>
             {seasons.map((item, index) => <button key={item.id} type="button" aria-pressed={seasonIndex === index} className={seasonIndex === index ? 'season-button selected' : 'season-button'} onClick={() => { setSeasonIndex(index); setAutoSeasons(false) }}><span aria-hidden="true">{item.symbol}</span>{item.name}</button>)}
           </fieldset>
           <label className="control season-slider"><span>Season <b>{season.name}</b></span><input type="range" min="0" max="3" step="1" value={seasonIndex} aria-valuetext={season.name} onChange={(event) => { setSeasonIndex(Number(event.target.value)); setAutoSeasons(false) }} /></label>
+          <p className="weather-help">{conversationPaused ? 'Time is paused while you talk.' : 'Meet your neighbors in the Characters & story tab.'}</p>
           <p className="cycle-status" aria-live="polite"><span className={`time-orb ${timeOfDay.toLowerCase()}`} aria-hidden="true" />{timeOfDay} · Day {seasonDay} of 90 · {timeSpeed}× speed</p>
           </ControlSection>
           <WeatherControls settings={weather} simulation={simulation} season={season.id} reset={(key) => { setSimulation((current) => resetSimulation(current, key)); setWeather((current) => ({ ...current, [key]: false })) }} update={(key, value) => setWeather((current) => ({ ...current, [key]: value }))} />
@@ -276,9 +333,11 @@ useEffect(() => {
             <small>Applies to the neighborhood and your room.</small>
           </div>
           </ControlSection>
-          {view === 'neighborhood' && <ControlSection title="Around the block"><div className="location-guide"><p><b>01 · School</b>Classrooms beneath a little clock tower.</p><p><b>02 · Shops & restaurants</b>Petal Mall, Peach Blossom Café, Moonlight Noodles, Sugar Cloud Bakery, Little Chapter Bookshop, Petal & Stem Florist, and Ribbon Boutique.</p><button type="button" onClick={() => setView('room')}><b>03 · Your house ↗</b>Step inside and visit your room.</button></div></ControlSection>}
+          {view === 'neighborhood' && <ControlSection title="Around the block"><div className="location-guide"><p><b>01 · School</b>Classrooms beneath a little clock tower.</p><p><b>02 · Shops & restaurants</b>Petal Mall, Peach Blossom Café, Moonlight Noodles, Sugar Cloud Bakery, Little Chapter Library, Petal & Stem Florist, and Ribbon Boutique.</p><button type="button" disabled={conversationPaused} onClick={() => setView('room')}><b>03 · Your house ↗</b>Step inside and visit your room.</button></div></ControlSection>}
           <ControlSection title="Inside & outside"><div className="season-story" aria-live="polite"><h3>{season.title}</h3><p>{view === 'room' ? season.description : { spring: 'Pink blossom trees and fresh green lawns soften the streets.', summer: 'Green canopies, golden flowers, and bright afternoon sunshine.', autumn: 'Copper trees and warm light settle over the neighborhood.', winter: 'Snow-covered lawns and rooftops turn the block into a quiet winter miniature.' }[season.id]}</p>{view === 'room' && <dl><div><dt>Window</dt><dd>{season.window}</dd></div><div><dt>Bed</dt><dd>{season.bedding}</dd></div><div><dt>Little details</dt><dd>{season.details}</dd></div></dl>}</div></ControlSection>
           <p className="room-note">One neighborhood, four seasons. The season you choose follows you home.</p>
+          </div>
+          </div>
         </aside>
       </div>
     </div>

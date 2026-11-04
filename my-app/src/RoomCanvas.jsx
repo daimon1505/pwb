@@ -1,3 +1,4 @@
+import { createPlayerScene } from './characters/scene.js'
 import { createWeatherScene } from './weatherScene'
 import { createWorldShaders } from './worldShaders'
 import { useEffect, useRef, useState } from 'react'
@@ -5,7 +6,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls'
 import { getSolarState } from './solarCycle'
 
-export default function RoomCanvas({ season, dayPhase, shaderMode, weather, simulation, renderResolution }) {
+export default function RoomCanvas({ player, season, dayPhase, shaderMode, weather, simulation, renderResolution }) {
   const qualityRef = useRef(null)
   const mountRef = useRef(null)
   const shadersRef = useRef(null)
@@ -148,7 +149,8 @@ export default function RoomCanvas({ season, dayPhase, shaderMode, weather, simu
     sunlight.shadow.normalBias = .04
     const hemisphere = new THREE.HemisphereLight('#f5e8f2', '#9b8292', 2)
     scene.add(sunlight, hemisphere)
-    sceneRef.current = { scene, sky, ground, foliage, quilt, throwBlanket, seasonal, sunlight, hemisphere, lamp, shade, rug }
+    const playerScene = createPlayerScene(scene, { position: [.7, .02, 1.1], scale: .85 })
+    sceneRef.current = { playerScene, scene, sky, ground, foliage, quilt, throwBlanket, seasonal, sunlight, hemisphere, lamp, shade, rug }
     const shaders = createWorldShaders(renderer, scene, camera, 'room')
     shadersRef.current = shaders
     const weatherScene = createWeatherScene(scene, true)
@@ -169,6 +171,7 @@ export default function RoomCanvas({ season, dayPhase, shaderMode, weather, simu
       qualityRef.current = null
       cancelAnimationFrame(frame)
       observer.disconnect(); controls.dispose()
+      playerScene.dispose()
       scene.traverse((object) => object.geometry?.dispose())
       materials.forEach((mat) => mat.dispose())
       weatherScene.dispose()
@@ -203,6 +206,8 @@ export default function RoomCanvas({ season, dayPhase, shaderMode, weather, simu
     room.shade.material.emissive.setScalar(0)
     room.shade.material.emissive.set(lampStrength > 1 ? '#ad7132' : '#000000')
   }, [season, dayPhase])
+
+  useEffect(() => { sceneRef.current?.playerScene.setPlayer(player) }, [player])
 
   useEffect(() => { shadersRef.current?.setMode(shaderMode) }, [shaderMode])
 

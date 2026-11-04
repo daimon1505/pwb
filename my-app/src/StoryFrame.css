@@ -1,0 +1,51 @@
+.preview-stage.story-active { height: min(86vh, 800px); min-height: 640px; max-height: none; overflow: hidden; background: #efe3df; }
+.story-frame { position: relative; width: 100%; height: 100%; color: #493c4e; }
+.story-visual { position: absolute; inset: 0; overflow: hidden; }
+.encounter-canvas { width: 100%; height: 100%; }
+.encounter-canvas canvas { display: block; width: 100%; height: 100%; }
+.story-scene-title { box-sizing: border-box; position: absolute; top: 16px; left: 18px; max-width: calc(100% - 190px); display: grid; gap: 3px; padding: 9px 13px; border: 1px solid #ac9db2; background: linear-gradient(#fffdf5e8, #e2dce9e8); border-radius: 7px; box-shadow: inset 0 0 0 1px #ffffffb3, 0 3px 12px #62445912; }
+.story-scene-title span { color: #825570; font-size: 10px; letter-spacing: .8px; text-transform: uppercase; }
+.story-scene-title strong { font-size: 13px; line-height: 1.4; }
+.story-frame button { border: 1px solid #b0a0ba; border-radius: 7px; padding: 10px 13px; background: #fffafce8; color: #51384e; font: 600 12px var(--sans); cursor: pointer; line-height: 1.5; }
+.story-frame button:hover { background: #f0dfed; }
+.story-frame button:focus-visible { outline: 3px solid #87577d; outline-offset: 2px; }
+.story-frame .story-exit { position: absolute; right: 16px; top: 16px; font-size: 11px; padding: 8px 11px; background: #fffbf5ed; }
+.story-dialogue { --portrait-space: 225px; position: absolute; z-index: 2; bottom: 16px; left: 14px; right: 14px; padding: 22px 24px 20px var(--portrait-space); min-height: 204px; box-sizing: border-box; border: 2px solid #95869e; border-radius: 12px; background: linear-gradient(180deg, #fffdf9e8, #dcd7ece8); box-shadow: inset 0 0 0 2px #ffffffba, 0 0 0 2px #e9e2e8bd, 0 8px 26px #44374e36; backdrop-filter: blur(5px); }
+.story-dialogue.speaking-player { border-color: #8f7ca4; background: linear-gradient(180deg, #fff9fce8, #e3d4e9ed); }
+.story-player-portrait { position: absolute; left: -14px; bottom: -17px; width: 226px; height: 292px; pointer-events: none; }
+.story-player-portrait .voxel-portrait.portrait-cutout { width: 100%; height: 100%; background: none; border-radius: 0; overflow: hidden; filter: drop-shadow(2px 3px 2px #5b456326); }
+.story-player-name { position: absolute; bottom: 18px; left: 27px; right: 20px; display: block; padding: 4px 8px; color: #fff; background: #6e557ddd; border: 1px solid #e1d0e8; border-radius: 5px; font-size: 11px; text-align: center; overflow-wrap: anywhere; }
+.story-dialogue-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 20px; }
+.story-speaker { box-sizing: border-box; position: absolute; bottom: calc(100% - 15px); left: calc(var(--portrait-space) - 6px); max-width: calc(100% - var(--portrait-space) - 35px); min-width: 95px; color: #62415e; background: linear-gradient(#fffef9, #e7deec); border: 1px solid #93839e; box-shadow: inset 0 0 0 1px #fff9; border-radius: 7px; padding: 5px 15px; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.speaking-player .story-speaker { color: #6f4b79; }
+.story-frame .story-history-toggle { margin-left: auto; border: 0; padding: 0; background: transparent; font-size: 10px; color: #6e5974; }
+.story-line { font-size: 16px; line-height: 1.7; margin: 8px 0 18px; min-height: 3em; overflow-wrap: anywhere; outline: none; }
+.story-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.story-choices button { text-align: left; }
+.story-actions { display: flex; justify-content: flex-end; }
+.story-frame .story-continue, .story-ending button { background: linear-gradient(#fffafc, #d9cce5); min-width: 130px; }
+.story-ending { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.story-ending p { color: #70536f; font-size: 12px; line-height: 1.5; margin: 0; }
+.story-history { position: absolute; inset: 78px 18px 300px; border: 1px solid #b8a5be; border-radius: 10px; padding: 18px; overflow: auto; background: #fffafcf5; z-index: 3; }
+.story-history h3 { font-size: 16px; margin: 0 0 12px; }
+.story-history ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.story-history li { border-bottom: 1px solid #eadce5; padding-bottom: 10px; font-size: 13px; }
+.story-history strong { color: #875d7d; font-size: 11px; }
+.story-history p { margin: 3px 0 0; }
+.story-graphics-fallback { padding: 100px 24px 24px; font-size: 14px; }
+@media (max-width: 760px) {
+  .preview-stage.story-active { height: min(90svh, 760px); min-height: 660px; }
+  .story-dialogue { --portrait-space: 108px; bottom: 12px; left: 7px; right: 7px; padding: 24px 11px 13px var(--portrait-space); min-height: 235px; border-radius: 9px; }
+  .story-player-portrait { left: -10px; bottom: -13px; width: 118px; height: 207px; }
+  .story-player-name { left: 14px; right: 7px; bottom: 14px; padding: 4px; font-size: 10px; }
+  .story-line { font-size: 13px; line-height: 1.6; margin: 8px 0 12px; min-height: 0; }
+  .story-choices { grid-template-columns: 1fr; gap: 7px; }
+  .story-frame .story-choices button { padding: 8px; font-size: 11px; }
+  .story-scene-title { top: 10px; left: 10px; max-width: calc(100% - 125px); padding: 7px 9px; }
+  .story-scene-title strong { font-size: 11px; }
+  .story-scene-title span { font-size: 8px; }
+  .story-frame .story-exit { top: 10px; right: 10px; max-width: 104px; padding: 7px; font-size: 10px; }
+  .story-speaker { font-size: 12px; padding: 4px 11px; min-width: 60px; }
+  .story-history { inset: 78px 10px 355px; padding: 12px; }
+  .story-frame .story-history-toggle { font-size: 9px; }
+}

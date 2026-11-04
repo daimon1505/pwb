@@ -1,6 +1,54 @@
 # Development progress
 
-Last updated: October 21, 2026
+Last updated: November 4, 2026
+
+## Local meeting places and sidebar revision
+
+- Moved player setup, character cards, friendship levels, visit counts, and recent memories into a **Characters & story** tab beside **World building** on the right.
+- Tab switching keeps edits and progress; the tabs remain usable during a conversation while world controls pause.
+- Replaced the street/storefront encounters with seated interiors: Jane at a ramen booth, Theo at a library reading table, and Mina at a café window table. Food, books, and sketchbooks sit on shared tables.
+- Converted Little Chapter Bookshop into Little Chapter Library. Shared venue definitions connect the neighborhood buildings, rooftop meeting markers, character cards, and interior scenes.
+- Removed outdoor cast figures carrying props. Clicking a meeting building now opens its indoor encounter, subject to the existing profile, schedule, and daily-visit rules.
+- Twelve automated tests cover the existing relationship rules, venue links, seated models, table props, reduced motion, and scene cleanup. Desktop/mobile checks cover tabs, all three entrances, dialogue, progress, profile edits, schedules, and return navigation. Build and changed-code lint pass.
+
+## Local dialogue composition revision
+
+- Removed gender selection from setup and editing; a name and appearance define the player profile.
+- Reworked the earlier two-character stage using the visual-novel reference: a large neighbor faces the viewer, the location fills the background, and a translucent framed dialogue box runs along the bottom.
+- The player's matching voxel portrait overlaps the left side of the dialogue box and remains visible during both speakers' turns.
+- Desktop/mobile browser checks pass for all three locations, name-only setup, dialogue turns, history, completion, leaving, and frame bounds. All ten automated tests, build, and changed-code lint pass.
+
+## Local visual storytelling iteration
+
+- Conversations now run inside the main game frame, with one speaker at a time and framed response buttons.
+- Each activity has a voxel vignette: ramen, book browsing, or a café sketchbook break, showing both player and neighbor.
+- Player replies appear before the next NPC line; Continue advances the exchange.
+- Conversation history stays inside the frame and shows only lines already read.
+- Story scenes pause the calendar and retain world/player progress when returning to the neighborhood.
+- Desktop/mobile browser checks pass for all three scenes, turn-by-turn dialogue, history, rewards, cancellation, and returning to the world. Build and changed-code lint pass.
+
+## Local voxel avatar iteration
+
+- Shared cube-built character models match the concept sheet: Jane carries ramen, Theo a book, and Mina a sketchbook.
+- Live 3D portraits for neighbors and the player.
+- Player hairstyle, skin tone, hair color, and outfit choices independent of gender.
+- Visible player in the neighborhood and bedroom; third-person street walking with leg/arm motion.
+- Follow-camera roof clearance and retained walking position between views.
+- Avatar model, appearance validation, and movement tests added; browser checks cover desktop/mobile appearance editing, walking, room transitions, and conversations.
+
+## Local character-system iteration
+
+- Initially included player name and gender selection, self-description, and later edits; gender selection was removed in the dialogue composition revision above.
+- Three developer-curated characters with voxel figures, clickable labels, and activity cards.
+- Time-of-day availability and brief branching conversations at neighborhood locations.
+- Independent friendship progress, once-per-day activity rewards, and optional romantic interest.
+- A developer roster guide; no player-facing cast editor.
+- Character state remains local to the page session and resets on reload.
+- Ten automated relationship and dialogue-branch tests pass; production build passes with the existing large-bundle advisory.
+- Desktop/mobile browser checks pass for setup, scene clicking, conversations, daily limits, romance, cancellation, room navigation, profile edits, schedules, paused time controls, and reload.
+- Changed-code lint passes. Full-project lint still reports five existing errors in the unused `GeoCanvas.jsx` component.
+
+The entries below record the October 21 work; their verification status is historical.
 
 ## Completed
 
