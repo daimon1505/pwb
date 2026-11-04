@@ -1,34 +1,124 @@
 # The season you call home
 
-**Start here: [World Rules — illustrated guide](my-app/WORLD_RULES.md)** · Places, controls, seasons, and simulation behavior.
+A pastel, shoujo-inspired worldbuilding prototype built with React, Vite, and Three.js. Explore a voxel neighborhood, walk its streets, customize your house, and return to a bedroom as seasons, weather, and daylight change around you.
 
-A pastel, shoujo-inspired worldbuilding prototype built with React, Vite, and Three.js. Explore a voxel neighborhood, walk its streets, enter your bedroom, and experiment with seasons, weather, plants, and rendering styles.
+This README records how the project developed, including approaches that were set aside, problems that prompted revisions, and questions the current prototype cannot yet answer.
 
-## Features
+**Project layout:** [`my-app`](my-app) contains the latest implementation, including day/night, house customization, and streetlights. The accidentally nested `pwb/` copy has been consolidated into this repository root. Earlier stages remain in Git history. See the [feature guide](FEATURES.md) for controls and setup details.
 
-- A neighborhood with a school, mall, café, noodle restaurant, bakery, bookshop, florist, boutique, houses, and apartments.
-- Permanent school and home signs, plus hover names for other buildings.
-- An enterable bedroom with seasonal lighting, bedding, and decorations.
-- Neighborhood overview and ground-level street view.
-- Spring, summer, autumn, and winter presets shared across views.
-- Independent rain, snow, wind, plant-growth, and fog/humidity simulations with play/pause and reset.
-- Voxel-density and render-resolution sliders.
-- Distance-driven and ambient-occlusion shader options.
-- Collapsible control sections.
-- Firebase email/password authentication and basic user profiles.
+## Project question and design position
 
-The neighborhood is constructed procedurally from a fixed layout. This is an exploration and simulation prototype; NPC stories, quests, shopping, and other building interiors are not implemented.
+**How can a small digital neighborhood feel like home through changes in atmosphere, time, and personal space?**
+
+The project has moved from procedural terrain experiments toward a specific setting: a school, everyday shops, streets, houses, and a bedroom. Looking back at that shift, the central question is less about generating more terrain and more about what makes a place recognizable as conditions change. The same neighborhood can be seen from above, walked through at street level, and experienced from inside a room.
+
+Pastel colors, simplified voxel architecture, and seasonal furnishings establish an inviting mood. House customization introduces personal choice within a shared visual language. These are design intentions, not evidence that visitors already feel attachment to the world. There are no documented user studies yet, and a convincing atmosphere does not by itself establish a sense of home.
+
+## Development record
+
+This is a retrospective assembled from commits, retained source files, and project notes. Commit dates identify recorded milestones, not the exact date of every experiment. Where the archive lacks a failed version, screenshot, or measurement, that gap remains visible here.
+
+| Recorded milestone | Experiment or change | Contribution |
+| --- | --- | --- |
+| September 2, 2026 · `fe20dc9` | React setup, learning resources, and the initial visual style guide. | Establishes the technical starting point and an interest in soft colors and modular creative-tool controls. |
+| September 9 · `411b49c` | Added [noise equations](noise_equations.md) describing shared 2D/3D terrain generation. | Makes parameter changes explainable: frequency, octaves, shaping, amplitude, and resolution affect the same field. |
+| October 6 · `a08ec0d` | Added Firebase setup notes. | Documents work toward accounts and data storage; this milestone alone does not establish saved worlds. |
+| October 7 · `108afa1`, `4fc36e2` | Recorded the neighborhood, bedroom, street navigation, seasonal weather, and illustrated rules; moved the README to the root. | Shifts the focus from abstract fields to recognizable places. Earlier terrain and erosion components remain in the source but are outside the world interface. |
+| October 21 · `f503669` | Added the nested snapshot with a light interface, configurable house, day/night cycle, automatic seasons, and streetlights. | Adds change over time and architectural choice. The [progress notes](PROGRESS.md) also record a lighting problem and its revisions. |
+
+## Trials, errors, and revisions
+
+### 1. From procedural fields to a recognizable place
+
+**Trial.** The [noise study](noise_equations.md) connects a 2D color map to a 3D displaced surface. The retained [erosion experiment](my-app/src/SimulationCanvas.jsx) adds rainfall, downhill water transfer, erosion, deposition, and evaporation.
+
+**Limit.** Those components explore how a surface changes, but do not provide the streets, destinations, or domestic interior found in the later project. The archive does not contain a comparative user test or a written decision log explaining the pivot.
+
+**Revision and lesson.** The later interface uses a fixed neighborhood assembled procedurally from voxels. The terrain experiments were set aside rather than incorporated into the town. This narrows the project to a place whose identity can remain stable while its atmosphere changes. Procedural construction here does not mean that every visit generates a different town.
+
+### 2. From seasonal presets to passing time
+
+**Trial and limit.** The October 7 version lets the visitor choose a season and run separate weather simulations. Its view is labeled as an afternoon. Choosing a preset changes the scene, but does not create the daily rhythm of daylight fading or a room becoming illuminated after dark.
+
+**Revision.** The October 21 [time controls](my-app/src/App.jsx) and [solar model](my-app/src/solarCycle.js) add five-minute days, season-dependent daylight, and automatic advancement after 90 simulated days. The bedroom lamp and streetlights respond to darkness.
+
+**Tradeoff.** A season takes 7.5 real hours at normal speed, much longer than a short presentation. Faster playback and day skips make transitions accessible. Whether these timings feel calm or simply too slow remains an open design question. The calendar and weather also use separate clocks: skipping a day does not simulate a full day's rainfall or plant growth.
+
+### 3. Streetlight leakage and voxel seams
+
+**Problem recorded.** The [October 21 progress notes](PROGRESS.md) describe unwanted streetlight leakage and a revision from point lights to downward spotlights.
+
+**Revision.** The notes record shadow tuning, tighter light distance and falloff, and slight overlap between neighboring cubes. The [neighborhood source](my-app/src/NeighborhoodCanvas.jsx) implements shadow-casting spotlights; comparing the snapshots also shows the shared cube size changing from `0.98` to `1.001` to close gaps that shadow rays could pass through.
+
+**Lesson and remaining cost.** The lighting problem involved both the light and the geometry receiving it. The repair makes those systems work together, but shadow-casting lights add rendering cost. The archive records reduced leakage, not a measured guarantee that it is eliminated at every density or brightness. There are no saved before/after night images or frame-rate measurements to establish that yet.
+
+### 4. A softer interface and bounded customization
+
+**Starting point.** The [initial style guide](STYLE-GUIDE.md) combines pastel accents with a dark canvas and borrows modular control-panel ideas from TouchDesigner and Max/MSP.
+
+**Revision.** The October 21 version changes the interface shell to light pastel colors and adds choices for house height, roof, porch, chimney, and dormer. House colors remain within the established palette; the flat roof disables the dormer option.
+
+**Reflection.** These changes bring the interface and architectural choices closer to the world's visual direction. They also expose a tension: a curated palette keeps the neighborhood coherent while limiting personal expression. Pastels, cottages, and seasonal decoration can still read as familiar cozy-world conventions. More customization alone will not establish what is particular about this home or its inhabitants.
+
+### 5. Accounts are not yet continuity
+
+**Trial.** Firebase authentication and basic profile creation are implemented.
+
+**Unresolved result.** The [profile code](my-app/src/profile.js) stores account information, not the customized house, weather, or world clock. Reloading resets the world even after signing in.
+
+**Lesson.** Identity and persistence are separate pieces of work. For a project about returning home, this is a conceptual limitation as well as a technical one: the place cannot yet retain the visitor's changes between visits. Save/load remains future work.
+
+## Visual record
+
+These archived images belong to the October 7 stage. They document the neighborhood and domestic scale before the light interface, house controls, and day/night additions; they are not screenshots of the latest build or evidence of the streetlight repair.
+
+| Neighborhood in spring | Bedroom in winter |
+| --- | --- |
+| ![October 7 spring neighborhood overview, with fixed streets, school, shops, and houses.](my-app/docs/images/neighborhood-spring.png) | ![October 7 winter bedroom, with seasonal bedding and snow visible outside the window.](my-app/docs/images/room-winter.png) |
+
+The [illustrated world guide](my-app/WORLD_RULES.md) includes more views and the earlier interaction rules. That guide is dated October 7; use the [October 21 feature guide](FEATURES.md) and source for the later time and house controls.
+
+## References and what has been transformed
+
+The repository documents technical learning and broad visual influences more clearly than specific design precedents. These should not be treated as equivalent kinds of research.
+
+| Reference already in the project | Connection to the work | Remaining gap |
+| --- | --- | --- |
+| TouchDesigner and Max/MSP, named in the [style guide](STYLE-GUIDE.md) | Modular control groups translate into collapsible panels for world settings. | The interface is not a patching system; the movable nodes proposed in the guide are not implemented. |
+| Shoujo-inspired visual direction, named in the project description | Pastel palettes, furnishings, and seasonal decoration carry this direction into the world. | No particular work, creator, scene, or formal analysis is documented. This is an aesthetic description, not yet a developed precedent study. |
+| [Three.js/React learning resources](Tutorials/ThreeJS-React-Resources.md) and [noise equations](noise_equations.md) | Support the rendering experiments and make the procedural operations inspectable. | Technical resources explain how the prototype is built; they do not establish why its spatial and visual decisions are distinctive. |
+
+A next research step is to choose specific precedents and record the work and creator, a cited image or passage, the spatial or temporal idea being studied, and the decision it changes in this project. That research is still to be done; adding names retrospectively would not demonstrate a process that was never recorded.
+
+## Methodology and next experiments
+
+The existing record shows parameter experiments and implementation revisions, but lacks consistent before/after captures and observation logs. To make the next iteration assessable, use the same sequence each time: **question → starting settings → one change → observation → decision → remaining issue**. Record the build or commit and retain unsuccessful results alongside successful ones.
+
+The following are proposed experiments, not completed tests:
+
+| Question | Comparison to record | Basis for a decision |
+| --- | --- | --- |
+| Does the lighting repair hold up? | Capture the same night view at 1× and 4× voxel density, with streetlight brightness at 25% and 250%. Record device and frame rate. | Compare leakage, shadow seams, street visibility, and rendering cost. |
+| Is passing time perceptible at a useful pace? | Record the same location through dawn, day, dusk, and night at normal and accelerated speeds. | Check whether transitions are legible without reading the controls and whether a short visit reveals meaningful change. |
+| Do weather controls communicate their effects? | Keep season and camera fixed; play, pause, and reset one simulation at a time. | Compare visible change, elapsed time, and whether unrelated simulations retain their state. |
+| What makes this place feel personal? | Ask visitors to explore, change their house, enter the bedroom, and describe what they recognize as their own. | Record their words and points of confusion; distinguish attachment from simply liking the colors. |
+
+The next documentation pass should add the missing night comparisons, a specific precedent analysis, and visitor observations. This would make the relationship between research, trial, and design decision visible, rather than relying on a finished feature list.
+
+## Current prototype and limits
+
+The October 21 version supports neighborhood overview, street-level walking, an enterable bedroom, house architecture controls, four seasons, day/night, streetlights, independent weather simulations, rendering controls, and basic accounts. Detailed options are in the [feature guide](FEATURES.md).
+
+- The neighborhood layout is fixed. Only the bedroom is enterable; NPC stories, quests, shopping, and other interiors are not implemented.
+- World state and time reset on reload. There is no world save/load or offline progress.
+- Weather is a visual approximation. Rain and humidity do not drive plant growth, and humidity does not change puddle drying.
+- Additional simulated snow covers selected original buildings, not every expanded-neighborhood roof.
+- Higher voxel density, render resolution, and streetlight shadows increase rendering work. Performance across devices has not been documented.
+- [Progress notes](PROGRESS.md) report a successful production build and whitespace check for the October 21 work, with a large-bundle advisory. They do not establish visual regression coverage or a dedicated gameplay test suite.
 
 ## Run locally
 
-### Requirements
-
-- Node.js 20.19+ within the 20.x series, or Node.js 22.12+ (as required by the installed Vite version).
-- npm.
-- A browser with WebGL support.
-- Firebase web-app configuration for the current startup code, which initializes Firebase unconditionally.
-
-From the repository root:
+Use Node.js 20.19+ in the 20.x series or 22.12+, npm, and a browser with WebGL support. From this repository root, select the latest snapshot:
 
 ```sh
 cd my-app
@@ -46,110 +136,30 @@ VITE_FIREBASE_MESSAGING_SENDER_ID=your-sender-id
 VITE_FIREBASE_APP_ID=your-web-app-id
 ```
 
-Use the values supplied by your Firebase project. `.env.local` is ignored by Git. `VITE_` values are included in the browser bundle; do not put service-account credentials or other server secrets in them.
-
-For account features, enable Email/Password sign-in, authorize your local development hostname in Firebase Authentication, and configure Firestore access for the user profile documents. The app also initializes a Storage client, although file uploads are not part of the current world interface.
-
-Start the development server:
+Firebase initializes at startup, so valid configuration is required even when exploring without signing in. For accounts, enable Email/Password sign-in, authorize the development hostname, and configure Firestore access for user profiles. `VITE_` values are included in the browser bundle; they must not contain service-account credentials. Local environment files, dependencies, and generated builds are ignored by Git.
 
 ```sh
-npm run dev
+npm run dev      # Open the local URL printed by Vite
+npm run build    # Create dist/; this does not deploy the site
+npm run preview  # Preview a production build
+npm run lint     # Run ESLint
 ```
 
-Open the URL printed by Vite, normally `http://localhost:5173`. Restart Vite after changing environment variables. Exploring the world does not require signing in, but the current app still needs valid Firebase configuration to initialize.
+Restart Vite after changing environment variables. There is no dedicated test script in the current package. Earlier documentation reports lint issues in the unused legacy `GeoCanvas.jsx` component; a successful build is not the same as a clean lint result.
 
-## Controls
+Drag to orbit and scroll to zoom. Click your house to enter the bedroom. In street view, click the preview to focus it, then use WASD/arrows or the on-screen buttons; Escape returns to overview. Weather simulations start paused and have separate play/pause/reset controls. Manual season selection pauses automatic seasonal advancement until it is enabled again.
 
-| Mode / control | Action |
+## Source map
+
+| File | Role |
 | --- | --- |
-| Overview or room: drag | Orbit the camera |
-| Overview or room: scroll | Zoom |
-| Click your house or its sign | Enter your room |
-| Enter your room / Neighborhood | Switch between inside and outside |
-| Hover over another building | Show its name |
-| Enter street view | Switch to ground level |
-| Street view: drag | Look around |
-| Street view: W/S or Up/Down | Walk forward/backward |
-| Street view: A/D | Step sideways |
-| Street view: Left/Right | Turn |
-| Street view: on-screen buttons | Move or turn without a keyboard |
-| Escape with preview focused / Exit street view | Restore the overview |
-| Section heading or +/− | Open or minimize controls |
+| [App.jsx](my-app/src/App.jsx) | Shared state, navigation, calendar, and controls |
+| [NeighborhoodCanvas.jsx](my-app/src/NeighborhoodCanvas.jsx) | Voxel architecture, house options, labels, and streetlights |
+| [RoomCanvas.jsx](my-app/src/RoomCanvas.jsx) | Bedroom, seasonal furnishings, and lighting |
+| [solarCycle.js](my-app/src/solarCycle.js) | Season-dependent sunlight and twilight |
+| [weatherSimulation.js](my-app/src/weatherSimulation.js) / [weatherScene.js](my-app/src/weatherScene.js) | Weather rules, independent clocks, and visible effects |
+| [streetView.js](my-app/src/streetView.js) | Ground-level movement and street boundaries |
+| [worldShaders.js](my-app/src/worldShaders.js) | Shared rendering effects |
+| [PROGRESS.md](PROGRESS.md) | October 21 implementation and verification record |
 
-Click the preview to focus keyboard movement after using another control. Street movement stays within connected road corridors.
-
-## Seasons and simulations
-
-| Simulation | Available seasons |
-| --- | --- |
-| Rain | Spring, summer, autumn |
-| Snow | Winter |
-| Wind | All seasons |
-| Plant growth | Spring, summer |
-| Fog & humidity | Winter |
-
-Each simulation starts paused. Play advances its own clock; pause holds its current result. Reset clears and pauses only that simulation while retaining its slider settings. Unsupported seasons disable controls and hold progress until a supported season returns.
-
-- **Rain:** slowly fills visible street puddles. Set intensity to zero while playing to dry them.
-- **Snow:** adds snow layers; temperatures above freezing introduce melting. Winter’s preset snow remains after reset.
-- **Wind:** steers playing rain and snow, carries leaves, and sways plants.
-- **Plant growth:** adds up to 24 neighborhood plants. At the default 50% speed, one plant appears about every 42 seconds in spring or 52 seconds in summer. There are no simulated room plants.
-- **Fog/humidity:** gradually builds or clears winter mist. The room shows mist beyond its window.
-
-Seasons, rendering settings, and simulation progress carry between views during the page session. Reloading resets the world; authentication does not provide world save/load.
-
-## Rendering controls
-
-| Setting | Range / options | Default |
-| --- | --- | --- |
-| Voxel density | 1×–4×; neighborhood geometry only | 2× |
-| Render resolution | 25%–150%; both views | 100% |
-| Shader | Distance-driven, ambient occlusion | Distance-driven |
-
-Higher density uses more geometry; higher resolution uses more rendering resources. Distance-driven atmospheric fading is available in every season and is separate from the winter-only fog simulation.
-
-## Development commands
-
-Run these from `my-app`:
-
-```sh
-npm run dev      # Development server
-npm run build    # Production output in dist/
-npm run preview  # Serve the production build locally
-npm run lint     # ESLint across the project
-```
-
-There is no dedicated automated test script in `my-app/package.json` yet. The build currently emits a large-bundle advisory. Full-project lint has previously reported unused variables and empty catch blocks in the legacy `my-app/src/GeoCanvas.jsx`; it is not used by the current world interface.
-
-`my-app/firebase.json` configures Firebase Hosting to serve `dist/` with an SPA fallback to `index.html`. Building does not deploy the site.
-
-## Project structure
-
-| Path | Purpose |
-| --- | --- |
-| `my-app/src/App.jsx` | Shared state, navigation, update loop, control layout |
-| `my-app/src/NeighborhoodCanvas.jsx` | Voxel buildings, labels, picking, overview rendering |
-| `my-app/src/RoomCanvas.jsx` | Bedroom scene and seasonal furnishings |
-| `my-app/src/streetView.js` | Ground-level navigation and movement boundaries |
-| `my-app/src/seasons.js` | Seasonal palettes and descriptions |
-| `my-app/src/weatherSimulation.js` | Availability, clocks, rates, and reset rules |
-| `my-app/src/weatherScene.js` | Visual weather, puddles, snow layers, and plants |
-| `my-app/src/WeatherControls.jsx` | Simulation controls and readouts |
-| `my-app/src/worldShaders.js` | Shared rendering effects |
-| `my-app/src/ControlSection.jsx` | Collapsible sections |
-| `my-app/src/firebase.js`, `my-app/src/auth.js`, `my-app/src/profile.js` | Firebase setup, authentication, and profiles |
-| `my-app/src/App.css`, `my-app/src/index.css` | Interface styling |
-| `my-app/WORLD_RULES.md` | Detailed current world rules |
-| `STYLE-GUIDE.md` | Repository visual style guide |
-
-Legacy terrain/noise components remain in the source tree but are not part of the current interface.
-
-## Current limitations
-
-- No saved worlds, offline simulation progress, automatic season cycle, or day/night cycle.
-- Weather is a simplified visual model, not a full fluid, climate, or ecosystem simulation.
-- Rain and humidity do not currently affect plant growth; humidity does not alter puddle drying.
-- Simulated extra snow layers cover selected original buildings, not every expanded-neighborhood roof.
-- High-density street blocks can show patchiness from small voxel gaps, overlapping geometry, or occlusion. Continuous-road cleanup is not implemented.
-
-Keep this README focused on getting started. Update [WORLD_RULES.md](my-app/WORLD_RULES.md) when behavior changes.
+Keep this README as the project argument and development record. When making a revision, document what prompted it, what changed, and what evidence supports the result, alongside updates to the relevant feature guide.

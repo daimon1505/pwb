@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import './App.css'
 import ControlSection from './ControlSection'
 import WeatherControls from './WeatherControls'
@@ -11,6 +11,9 @@ import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from './firebase'
 import { createUserProfile } from './profile'
 import { signUp, signIn, logOut } from './auth'
+import { getSolarState } from './solarCycle'
+
+const DAY_DURATION_MS = 5 * 60 * 1000
 
 function App() {
   const [email, setEmail] = useState('')
@@ -18,8 +21,22 @@ function App() {
   const [authError, setAuthError] = useState('')
   const [authBusy, setAuthBusy] = useState(false)
   const [seasonIndex, setSeasonIndex] = useState(0)
+  const [autoSeasons, setAutoSeasons] = useState(true)
+  const [dayPhase, setDayPhase] = useState(.34)
+  const [seasonDay, setSeasonDay] = useState(1)
+  const [timeSpeed, setTimeSpeed] = useState(1)
+  const simulatedDaysRef = useRef(.34)
+  const seasonEpochRef = useRef(0)
   const [voxelDensity, setVoxelDensity] = useState(2)
   const [renderResolution, setRenderResolution] = useState(100)
+  const [houseOptions, setHouseOptions] = useState({
+    stories: 2,
+    roofStyle: 'gable',
+    porchStyle: 'stoop',
+    chimney: true,
+    dormer: false,
+  })
+  const [streetLightOptions, setStreetLightOptions] = useState({ behavior: 'automatic', tone: 'warm', brightness: 70 })
   const [shaderSelection, setShaderMode] = useState('distance')
   const shaderMode = shaderOptions.some((option) => option.id === shaderSelection) ? shaderSelection : 'distance'
   const [weather, setWeather] = useState(initialWeather)
@@ -27,7 +44,25 @@ function App() {
   const [streetView, setStreetView] = useState(false)
   const [view, setView] = useState('neighborhood')
   const season = seasons[seasonIndex]
+  const solarState = getSolarState(dayPhase, season.id)
+  const timeOfDay = solarState.altitude > 6 * Math.PI / 180 ? 'Day' : solarState.altitude > -6 * Math.PI / 180 ? (solarState.rising ? 'Dawn' : 'Dusk') : 'Night'
   const [user, setUser] = useState(null)
+  const updateHouse = (key, value) => setHouseOptions((current) => ({ ...current, [key]: value }))
+  const updateStreetLights = (key, value) => setStreetLightOptions((current) => ({ ...current, [key]: value }))
+  const syncSimulationClock = (totalDays) => {
+    setDayPhase(((totalDays % 1) + 1) % 1)
+    setSeasonDay(Math.floor(totalDays) % 90 + 1)
+    const epoch = Math.floor(totalDays / 90)
+    if (autoSeasons && epoch !== seasonEpochRef.current) {
+      const steps = epoch - seasonEpochRef.current
+      setSeasonIndex((current) => ((current + steps) % seasons.length + seasons.length) % seasons.length)
+    }
+    seasonEpochRef.current = epoch
+  }
+  const fastForwardDays = (days) => {
+    simulatedDaysRef.current += days
+    syncSimulationClock(simulatedDaysRef.current)
+  }
 
 useEffect(() => {
   let previous = performance.now()
@@ -39,6 +74,18 @@ useEffect(() => {
   }, 100)
   return () => clearInterval(timer)
 }, [weather, season.id])
+
+useEffect(() => {
+  let previous = performance.now()
+  const updateClock = () => {
+    const now = performance.now()
+    simulatedDaysRef.current += ((now - previous) / DAY_DURATION_MS) * timeSpeed
+    previous = now
+    syncSimulationClock(simulatedDaysRef.current)
+  }
+  const timer = setInterval(updateClock, 200)
+  return () => clearInterval(timer)
+}, [timeSpeed, autoSeasons])
 
 async function handleAuthentication(action) {
   setAuthError('')
@@ -131,19 +178,84 @@ useEffect(() => {
 </section>
       <div className="app-body">
         <main className="canvas-area">
-          <div className="canvas-heading"><div><span className="section-label">Your little world</span><strong>{view === 'room' ? 'Your room' : 'Your neighborhood'}</strong></div><span className="resolution-readout">{season.name} afternoon</span></div>
+          <div className="canvas-heading"><div><span className="section-label">Your little world</span><strong>{view === 'room' ? 'Your room' : 'Your neighborhood'}</strong></div><span className="resolution-readout">{season.name} · {timeOfDay}</span></div>
           <nav className="world-navigation" aria-label="Explore your world"><button type="button" aria-pressed={view === 'neighborhood'} onClick={() => setView('neighborhood')}>← Neighborhood</button><button type="button" aria-pressed={view === 'room'} onClick={() => setView('room')}>Enter your room ↗</button>{view === 'neighborhood' && <button type="button" aria-pressed={streetView} onClick={() => setStreetView(!streetView)}>{streetView ? 'Exit street view' : 'Enter street view'}</button>}</nav>
-          <div className="preview-stage">{view === 'room' ? <RoomCanvas renderResolution={renderResolution} weather={weather} simulation={simulation} shaderMode={shaderMode} season={season} /> : <NeighborhoodCanvas streetView={streetView} onExitStreet={() => setStreetView(false)} voxelDensity={voxelDensity} renderResolution={renderResolution} weather={weather} simulation={simulation} shaderMode={shaderMode} season={season} onEnterRoom={() => setView('room')} />}</div>
+          <div className="preview-stage">
+            {view === 'room' ? <RoomCanvas dayPhase={dayPhase} renderResolution={renderResolution} weather={weather} simulation={simulation} shaderMode={shaderMode} season={season} /> : <NeighborhoodCanvas dayPhase={dayPhase} houseOptions={houseOptions} streetLightOptions={streetLightOptions} streetView={streetView} onExitStreet={() => setStreetView(false)} voxelDensity={voxelDensity} renderResolution={renderResolution} weather={weather} simulation={simulation} shaderMode={shaderMode} season={season} onEnterRoom={() => setView('room')} />}
+            <div className={`world-hud ${timeOfDay.toLowerCase()}`} role="status" aria-live="polite" aria-label={`${season.name}, day ${seasonDay} of 90, ${timeOfDay}, ${Math.round(dayPhase * 100)} percent through the day and night cycle`}>
+              <div className="hud-cycle" title={`${timeOfDay} · ${Math.round(dayPhase * 100)}% through the cycle`}>
+                <div className="day-cycle-ring">
+                  <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" pathLength="100" style={{ strokeDashoffset: 100 - dayPhase * 100 }} /></svg>
+                  <span aria-hidden="true">{timeOfDay === 'Night' ? '☾' : timeOfDay === 'Day' ? '☀' : '◐'}</span>
+                </div>
+                <small>{timeOfDay}</small>
+              </div>
+              <div className="hud-divider" />
+              <div className="hud-season"><span className="hud-season-symbol" aria-hidden="true">{season.symbol}</span><span><strong>{season.name}</strong><small>Day {seasonDay} of 90</small></span></div>
+              <div className="hud-season-track" aria-hidden="true"><i style={{ width: `${seasonDay / 90 * 100}%` }} /></div>
+            </div>
+          </div>
           <div className="canvas-footer"><span>{view === 'neighborhood' && streetView ? 'Drag to look · WASD / arrows to move · Esc to exit' : 'Drag to look around · Scroll to zoom'}</span><span>{view === 'room' ? 'Home, sweet home' : 'Hover for place names · Click your house to enter'}</span></div>
         </main>
         <aside className="side-panel">
           <div className="panel-title"><span className="section-label">World building</span><h2>A neighborhood of your own</h2></div>
           <p className="panel-intro">School mornings, afternoons at the mall, and a room to come home to. Explore your little voxel neighborhood through the seasons.</p>
-          <ControlSection title="Seasons" value={season.name}>
+          <ControlSection title="Your house" value="Customize">
+            <div className="house-customizer">
+              <label className="select-control">Stories
+                <select value={houseOptions.stories} onChange={(event) => updateHouse('stories', Number(event.target.value))}>
+                  <option value="1">One story</option><option value="2">Two stories</option><option value="3">Three stories</option>
+                </select>
+              </label>
+              <label className="select-control">Roof shape
+                <select value={houseOptions.roofStyle} onChange={(event) => updateHouse('roofStyle', event.target.value)}>
+                  <option value="gable">Classic gable</option><option value="flat">Modern flat</option><option value="stepped">Cottage stepped</option>
+                </select>
+              </label>
+              <label className="select-control">Front porch
+                <select value={houseOptions.porchStyle} onChange={(event) => updateHouse('porchStyle', event.target.value)}>
+                  <option value="none">No porch</option><option value="stoop">Front stoop</option><option value="covered">Covered porch</option>
+                </select>
+              </label>
+              <label className="toggle-control"><input type="checkbox" checked={houseOptions.chimney} onChange={(event) => updateHouse('chimney', event.target.checked)} /> Chimney <b>{houseOptions.chimney ? 'On' : 'Off'}</b></label>
+              <label className="toggle-control"><input type="checkbox" checked={houseOptions.dormer} disabled={houseOptions.roofStyle === 'flat'} onChange={(event) => updateHouse('dormer', event.target.checked)} /> Roof dormer <b>{houseOptions.dormer && houseOptions.roofStyle !== 'flat' ? 'On' : 'Off'}</b></label>
+            </div>
+          </ControlSection>
+          {view === 'neighborhood' && <ControlSection title="Street lights" value={streetLightOptions.behavior === 'automatic' ? 'Night auto' : streetLightOptions.behavior === 'always' ? 'Always on' : 'Off'}>
+            <div className="street-light-controls">
+              <label className="select-control">When to glow
+                <select value={streetLightOptions.behavior} onChange={(event) => updateStreetLights('behavior', event.target.value)}>
+                  <option value="automatic">Automatically at night</option><option value="always">Always on</option><option value="off">Always off</option>
+                </select>
+              </label>
+              <label className="select-control">Light tone
+                <select value={streetLightOptions.tone} onChange={(event) => updateStreetLights('tone', event.target.value)}>
+                  <option value="warm">Warm golden</option><option value="rose">Soft rose</option><option value="cool">Moonlit white</option>
+                </select>
+              </label>
+              <label className="control"><span>Brightness <b>{streetLightOptions.brightness}%</b></span><input type="range" min="25" max="250" step="25" value={streetLightOptions.brightness} onChange={(event) => updateStreetLights('brightness', Number(event.target.value))} /></label>
+              <p className="weather-help">Automatic lights fade on at dusk and turn off again after sunrise.</p>
+            </div>
+          </ControlSection>}
+          <ControlSection title="Seasons & time" value={`${season.name} · ${timeOfDay}`}>
+          <label className="toggle-control cycle-toggle"><input type="checkbox" checked={autoSeasons} onChange={(event) => setAutoSeasons(event.target.checked)} /> Run seasons automatically <b>{autoSeasons ? 'On' : 'Off'}</b></label>
+          <div className="time-controls">
+            <label className="select-control">Cycle speed
+              <select value={timeSpeed} onChange={(event) => setTimeSpeed(Number(event.target.value))}>
+                <option value="1">Normal · 1×</option><option value="5">Fast · 5×</option><option value="30">Faster · 30×</option><option value="120">Very fast · 120×</option>
+              </select>
+            </label>
+            <div className="time-actions" aria-label="Fast forward time">
+              <button type="button" onClick={() => fastForwardDays(.5)}>Next day / night</button>
+              <button type="button" onClick={() => fastForwardDays(1)}>+1 day</button>
+              <button type="button" onClick={() => fastForwardDays(7)}>+7 days</button>
+            </div>
+          </div>
           <fieldset className="season-options"><legend>Choose a season</legend>
-            {seasons.map((item, index) => <button key={item.id} type="button" aria-pressed={seasonIndex === index} className={seasonIndex === index ? 'season-button selected' : 'season-button'} onClick={() => setSeasonIndex(index)}><span aria-hidden="true">{item.symbol}</span>{item.name}</button>)}
+            {seasons.map((item, index) => <button key={item.id} type="button" aria-pressed={seasonIndex === index} className={seasonIndex === index ? 'season-button selected' : 'season-button'} onClick={() => { setSeasonIndex(index); setAutoSeasons(false) }}><span aria-hidden="true">{item.symbol}</span>{item.name}</button>)}
           </fieldset>
-          <label className="control season-slider"><span>Season <b>{season.name}</b></span><input type="range" min="0" max="3" step="1" value={seasonIndex} aria-valuetext={season.name} onChange={(event) => setSeasonIndex(Number(event.target.value))} /></label>
+          <label className="control season-slider"><span>Season <b>{season.name}</b></span><input type="range" min="0" max="3" step="1" value={seasonIndex} aria-valuetext={season.name} onChange={(event) => { setSeasonIndex(Number(event.target.value)); setAutoSeasons(false) }} /></label>
+          <p className="cycle-status" aria-live="polite"><span className={`time-orb ${timeOfDay.toLowerCase()}`} aria-hidden="true" />{timeOfDay} · Day {seasonDay} of 90 · {timeSpeed}× speed</p>
           </ControlSection>
           <WeatherControls settings={weather} simulation={simulation} season={season.id} reset={(key) => { setSimulation((current) => resetSimulation(current, key)); setWeather((current) => ({ ...current, [key]: false })) }} update={(key, value) => setWeather((current) => ({ ...current, [key]: value }))} />
           <ControlSection title="Geometry" value={`${voxelDensity}× · ${renderResolution}%`}>

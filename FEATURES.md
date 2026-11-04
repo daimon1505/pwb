@@ -128,7 +128,7 @@ The **Your house** section changes architecture without changing the established
 | Chimney | On or off |
 | Roof dormer | On or off; unavailable with a flat roof |
 
-The **Street lights** section is available in the neighborhood view. Lights can run automatically from dusk to dawn, remain on, or remain off. Their tone can be warm golden, soft rose, or moonlit white, with brightness from 25% to 250%. Downward spotlights, shadow casting, limited falloff, and slightly overlapping voxel geometry prevent light from leaking between buildings.
+The **Street lights** section is available in the neighborhood view. Lights can run automatically from dusk to dawn, remain on, or remain off. Their tone can be warm golden, soft rose, or moonlit white, with brightness from 25% to 250%. Downward spotlights, shadow casting, limited falloff, and slightly overlapping voxel geometry reduce light leakage between buildings.
 
 ## Rendering controls
 
@@ -186,4 +186,4 @@ Legacy terrain/noise components remain in the source tree but are not part of th
 - Simulated extra snow layers cover selected original buildings, not every expanded-neighborhood roof.
 - Streetlight shadows add rendering cost, especially at high voxel density and render resolution.
 
-Keep this README focused on getting started. Update [WORLD_RULES.md](my-app/WORLD_RULES.md) when behavior changes.
+This guide covers features and setup; see [README.md](README.md) for the development record. Update [WORLD_RULES.md](my-app/WORLD_RULES.md) when behavior changes.

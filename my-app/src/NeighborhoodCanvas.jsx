@@ -4,9 +4,10 @@ import { createWorldShaders } from './worldShaders'
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls'
+import { getSolarState } from './solarCycle'
 
 // All architecture is assembled on the same quarter-unit voxel grid.
-export default function NeighborhoodCanvas({ season, onEnterRoom, shaderMode, weather, simulation, voxelDensity, renderResolution, streetView, onExitStreet }) {
+export default function NeighborhoodCanvas({ season, dayPhase, onEnterRoom, shaderMode, weather, simulation, voxelDensity, renderResolution, streetView, onExitStreet, houseOptions, streetLightOptions }) {
   const streetRef = useRef(null)
   const exitStreetRef = useRef(onExitStreet)
   useEffect(() => { exitStreetRef.current = onExitStreet }, [onExitStreet])
@@ -104,18 +105,47 @@ export default function NeighborhoodCanvas({ season, onEnterRoom, shaderMode, we
     block(4.25, .5, -2.25, .75, 1.25, .25, '#a5baca')
     for (const x of [2.25, 6.5]) { block(x, .5, -1.75, .5, .5, .5, '#b18c86'); block(x, 1, -1.75, .5, .5, .5, 'leaf') }
 
-    function home(x, z, color, house = false) {
-      block(x - .25, .25, z - .25, 3, .25, 3.5, '#e2cdbb', house)
-      block(x, .5, z, 2.5, 2, 2.5, color, house)
-      for (let step = 0; step < 4; step++) block(x - .25 + step * .25, 2.5 + step * .25, z - .25, 3 - step * .5, .25, 3, 'roof', house)
-      block(x + .25, 3, z + .25, .5, 1, .5, '#bf998f', house)
-      windows(x + .25, 1.25, z + 2.5, 2, 1, house)
-      block(x + 1, .5, z + 2.5, .5, 1, .25, '#9d7b98', house)
-      block(x + .75, .25, z + 2.75, 1, .25, .75, '#eee0cf', house)
-      block(x - .25, 3.5, z, 3, .25, 2.5, 'snow', house)
+    function home(x, z, color, house = false, options = {}) {
+      const width = 2.5
+      const stories = options.stories || 2
+      const bodyHeight = stories === 1 ? 1.5 : stories === 3 ? 2.75 : 2
+      const roofBase = .5 + bodyHeight
+      const roofColor = 'roof'
+      const doorColor = '#9d7b98'
+      block(x - .25, .25, z - .25, width + .5, .25, 3.5, '#e2cdbb', house)
+      block(x, .5, z, width, bodyHeight, 2.5, color, house)
+      if (options.roofStyle === 'flat') {
+        block(x - .25, roofBase, z - .25, width + .5, .5, 3, roofColor, house)
+      } else {
+        const roofSteps = options.roofStyle === 'stepped' ? 5 : 4
+        for (let step = 0; step < roofSteps; step++) {
+          const inset = step * (options.roofStyle === 'stepped' ? .2 : .25)
+          block(x - .25 + inset, roofBase + step * .25, z - .25, width + .5 - inset * 2, .25, 3, roofColor, house)
+        }
+      }
+      if (options.chimney !== false) block(x + .25, roofBase + .5, z + .25, .5, 1, .5, '#bf998f', house)
+      const windowColumns = width >= 3 ? 3 : width <= 2 ? 1 : 2
+      const windowRows = stories === 3 ? 2 : 1
+      windows(x + .25, 1.25, z + 2.5, windowColumns, windowRows, house)
+      const doorX = x + (width - .5) / 2
+      block(doorX, .5, z + 2.5, .5, 1, .25, doorColor, house)
+      if (options.porchStyle !== 'none') {
+        block(doorX - .25, .25, z + 2.75, 1, .25, .75, '#eee0cf', house)
+      }
+      if (options.porchStyle === 'covered') {
+        block(doorX - .5, 1.75, z + 2.65, 1.5, .25, 1, roofColor, house)
+        for (const postX of [doorX - .4, doorX + .8]) block(postX, .5, z + 3.35, .15, 1.25, .15, '#eee0cf', house)
+      }
+      if (options.dormer && options.roofStyle !== 'flat') {
+        block(doorX - .25, roofBase + .25, z + 2.35, 1, .75, .5, color, house)
+        block(doorX - .4, roofBase + 1, z + 2.25, 1.3, .25, .75, roofColor, house)
+        block(doorX, roofBase + .5, z + 2.85, .5, .4, .15, '#96bccc', house)
+      }
+      const snowY = options.roofStyle === 'flat' ? roofBase + .5 : roofBase + 1
+      block(x - .25, snowY, z, width + .5, .25, 2.5, 'snow', house)
     }
     place = 'Your house'
-    home(-6.25, 2, '#efd0c5', true)
+    home(-6.25, 2, '#efd0c5', true, houseOptions)
     place = 'Maple House'
     home(2, 2, '#e4d5aa')
     // A narrow apartment building fills the last street frontage.
@@ -170,7 +200,8 @@ export default function NeighborhoodCanvas({ season, onEnterRoom, shaderMode, we
     place = 'Willow Apartments'
     block(5.25, 4.25, 2.25, 2.25, .25, 3, 'snow')
 
-    const geometry = new THREE.BoxGeometry(.98, .98, .98)
+    // Slightly overlap neighboring cubes so shadow rays cannot slip through voxel seams.
+    const geometry = new THREE.BoxGeometry(1.001, 1.001, 1.001)
     const meshes = [], houseMeshes = [], textures = [], labelMaterials = []
     const matrix = new THREE.Matrix4()
     for (const { color, house, place, points } of buckets.values()) {
@@ -202,8 +233,29 @@ export default function NeighborhoodCanvas({ season, onEnterRoom, shaderMode, we
     sunlight.shadow.mapSize.set(2048, 2048)
     Object.assign(sunlight.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19 })
     sunlight.shadow.normalBias = .06
-    scene.add(sunlight, new THREE.HemisphereLight('#fff3ef', '#b1a4b8', 2))
-    worldRef.current = { scene, meshes, sunlight }
+    const hemisphere = new THREE.HemisphereLight('#fff3ef', '#b1a4b8', 2)
+    const streetLights = []
+    const streetBulbs = []
+    const bulbGeometry = new THREE.SphereGeometry(.18, 12, 8)
+    for (const x of [-7.25, -.75, 7.25]) {
+      const bulbMaterial = new THREE.MeshStandardMaterial({ color: '#6e6470', emissive: '#000000', emissiveIntensity: 0 })
+      const bulb = new THREE.Mesh(bulbGeometry, bulbMaterial)
+      bulb.position.set(x + .125, 2.38, 1.375)
+      const light = new THREE.SpotLight('#ffd79a', 0, 9, Math.PI / 3.5, .55, 2)
+      light.position.copy(bulb.position); light.position.y -= .1
+      const target = new THREE.Object3D()
+      target.position.set(x + .125, .1, 1.375)
+      light.target = target
+      light.castShadow = true
+      light.shadow.mapSize.set(512, 512)
+      light.shadow.camera.near = .2
+      light.shadow.camera.far = 10
+      light.shadow.bias = -.001
+      light.shadow.normalBias = .035
+      scene.add(bulb, light, target); streetBulbs.push(bulb); streetLights.push(light)
+    }
+    scene.add(sunlight, hemisphere)
+    worldRef.current = { scene, meshes, sunlight, hemisphere, streetLights, streetBulbs }
     const raycaster = new THREE.Raycaster()
     function hit(event) {
       const rect = renderer.domElement.getBoundingClientRect()
@@ -261,18 +313,26 @@ export default function NeighborhoodCanvas({ season, onEnterRoom, shaderMode, we
       controls.removeEventListener('change', hideTooltip)
       hideTooltip()
       geometry.dispose(); meshes.forEach((mesh) => { mesh.dispose(); mesh.material.dispose() })
+      bulbGeometry.dispose(); streetBulbs.forEach((bulb) => bulb.material.dispose())
       textures.forEach((texture) => texture.dispose()); labelMaterials.forEach((material) => material.dispose())
       weatherScene.dispose()
       shaders.dispose(); shadersRef.current = null
       renderer.dispose(); renderer.domElement.remove(); worldRef.current = null
     }
-  }, [voxelDensity])
+  }, [voxelDensity, houseOptions])
 
   useEffect(() => {
     const world = worldRef.current
     if (!world) return
-    world.scene.background = new THREE.Color(season.sky)
-    world.sunlight.color.set(season.light); world.sunlight.intensity = season.intensity
+    const solar = getSolarState(dayPhase, season.id)
+    const daylight = solar.daylight
+    const sky = new THREE.Color('#17172f').lerp(new THREE.Color(season.sky), daylight)
+    world.scene.background = sky
+    const sunColor = new THREE.Color('#ff8a5c').lerp(new THREE.Color(season.light), 1 - solar.horizonWarmth)
+    world.sunlight.color.copy(sunColor); world.sunlight.intensity = season.intensity * daylight
+    world.sunlight.position.set(solar.direction.x * 24, solar.direction.y * 24, solar.direction.z * 24)
+    world.hemisphere.intensity = .35 + daylight * 1.65
+    world.hemisphere.color.set(daylight > .35 ? '#fff3ef' : '#7779ad')
     world.meshes.forEach((mesh) => {
       const key = mesh.userData.palette
       if (key === 'grass') mesh.material.color.set(season.ground)
@@ -280,13 +340,29 @@ export default function NeighborhoodCanvas({ season, onEnterRoom, shaderMode, we
       if (key === 'snow') mesh.visible = season.id === 'winter'
       if (key === 'flower') { mesh.visible = season.id !== 'winter'; mesh.material.color.set(season.id === 'autumn' ? '#d79858' : season.id === 'summer' ? '#f3d68c' : '#f1b1c7') }
     })
-  }, [season, voxelDensity])
+  }, [season, dayPhase, voxelDensity, houseOptions])
 
-  useEffect(() => { shadersRef.current?.setMode(shaderMode) }, [shaderMode, voxelDensity])
+  useEffect(() => {
+    const world = worldRef.current
+    if (!world) return
+    const solar = getSolarState(dayPhase, season.id)
+    const palette = { warm: '#ffd08a', rose: '#ffc0cf', cool: '#d8e7ff' }
+    const color = palette[streetLightOptions.tone] || palette.warm
+    const power = streetLightOptions.behavior === 'off' ? 0 : streetLightOptions.behavior === 'always' ? 1 : 1 - solar.daylight
+    const intensity = power * (streetLightOptions.brightness / 100) * 12
+    world.streetLights.forEach((light) => { light.color.set(color); light.intensity = intensity })
+    world.streetBulbs.forEach((bulb) => {
+      bulb.material.color.set(intensity > .08 ? color : '#6e6470')
+      bulb.material.emissive.set(color)
+      bulb.material.emissiveIntensity = intensity * .65
+    })
+  }, [dayPhase, season, streetLightOptions, voxelDensity, houseOptions])
 
-  useEffect(() => { qualityRef.current?.(renderResolution) }, [renderResolution, voxelDensity])
+  useEffect(() => { shadersRef.current?.setMode(shaderMode) }, [shaderMode, voxelDensity, houseOptions])
 
-  useEffect(() => { streetRef.current?.setMode(streetView) }, [streetView, voxelDensity])
+  useEffect(() => { qualityRef.current?.(renderResolution) }, [renderResolution, voxelDensity, houseOptions])
+
+  useEffect(() => { streetRef.current?.setMode(streetView) }, [streetView, voxelDensity, houseOptions])
 
   return <div ref={mountRef} className="room-canvas" role="group" aria-label={`Voxel neighborhood in ${season.name.toLowerCase()}, with a school, mall, cafés, restaurants, shops, and houses. Hover over buildings to see their names. Use the Enter your room button to go inside.`}>{streetView && <div className="street-controls" aria-label="Street view movement"><span>Street view · Drag to look · WASD to walk · Esc to exit</span><div>{[['left','↶ Turn left'],['forward','↑ Walk forward'],['right','Turn right ↷'],['strafeLeft','← Step left'],['back','↓ Walk back'],['strafeRight','Step right →']].map(([action,label]) => <button key={action} type="button" onClick={() => streetRef.current?.action(action)}>{label}</button>)}</div></div>}<div ref={tooltipRef} className="place-tooltip" role="tooltip" hidden />{unavailable && <p className="graphics-fallback">The neighborhood needs WebGL. Please enable hardware acceleration to view it. You can still choose a season and enter your room.</p>}</div>
 }

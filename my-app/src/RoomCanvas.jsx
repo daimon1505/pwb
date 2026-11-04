@@ -3,8 +3,9 @@ import { createWorldShaders } from './worldShaders'
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls'
+import { getSolarState } from './solarCycle'
 
-export default function RoomCanvas({ season, shaderMode, weather, simulation, renderResolution }) {
+export default function RoomCanvas({ season, dayPhase, shaderMode, weather, simulation, renderResolution }) {
   const qualityRef = useRef(null)
   const mountRef = useRef(null)
   const shadersRef = useRef(null)
@@ -145,8 +146,9 @@ export default function RoomCanvas({ season, shaderMode, weather, simulation, re
     sunlight.shadow.camera.left = -5; sunlight.shadow.camera.right = 5
     sunlight.shadow.camera.top = 5; sunlight.shadow.camera.bottom = -5
     sunlight.shadow.normalBias = .04
-    scene.add(sunlight, new THREE.HemisphereLight('#f5e8f2', '#9b8292', 2))
-    sceneRef.current = { sky, ground, foliage, quilt, throwBlanket, seasonal, sunlight, lamp, shade, rug }
+    const hemisphere = new THREE.HemisphereLight('#f5e8f2', '#9b8292', 2)
+    scene.add(sunlight, hemisphere)
+    sceneRef.current = { scene, sky, ground, foliage, quilt, throwBlanket, seasonal, sunlight, hemisphere, lamp, shade, rug }
     const shaders = createWorldShaders(renderer, scene, camera, 'room')
     shadersRef.current = shaders
     const weatherScene = createWeatherScene(scene, true)
@@ -179,7 +181,11 @@ export default function RoomCanvas({ season, shaderMode, weather, simulation, re
   useEffect(() => {
     const room = sceneRef.current
     if (!room) return
-    room.sky.material.color.set(season.sky)
+    const solar = getSolarState(dayPhase, season.id)
+    const daylight = solar.daylight
+    const outsideSky = new THREE.Color('#15152d').lerp(new THREE.Color(season.sky), daylight)
+    room.sky.material.color.copy(outsideSky)
+    room.scene.background = new THREE.Color('#221d31').lerp(new THREE.Color('#f3e5ed'), daylight * .32)
     room.ground.material.color.set(season.ground)
     room.foliage.forEach((leaf) => { leaf.material.color.set(season.leaves); leaf.scale.setScalar(season.id === 'winter' ? .55 : 1) })
     room.quilt.material.color.set(season.quilt)
@@ -187,10 +193,16 @@ export default function RoomCanvas({ season, shaderMode, weather, simulation, re
     room.throwBlanket.visible = ['autumn', 'winter'].includes(season.id)
     Object.entries(room.seasonal).forEach(([key, objects]) => objects.forEach((object) => { object.visible = key === season.id }))
     room.sunlight.color.set(season.light)
-    room.sunlight.intensity = season.intensity
-    room.lamp.intensity = season.id === 'winter' ? 3 : .3
-    room.shade.material.emissive.set(season.id === 'winter' ? '#ad7132' : '#000000')
-  }, [season])
+    const sunColor = new THREE.Color('#ff8a5c').lerp(new THREE.Color(season.light), 1 - solar.horizonWarmth)
+    room.sunlight.color.copy(sunColor)
+    room.sunlight.intensity = season.intensity * daylight
+    room.sunlight.position.set(solar.direction.x * 8, solar.direction.y * 8, solar.direction.z * 8)
+    room.hemisphere.intensity = .3 + daylight * 1.7
+    const lampStrength = (1 - daylight) * 3.5 + (season.id === 'winter' ? .6 : 0)
+    room.lamp.intensity = lampStrength
+    room.shade.material.emissive.setScalar(0)
+    room.shade.material.emissive.set(lampStrength > 1 ? '#ad7132' : '#000000')
+  }, [season, dayPhase])
 
   useEffect(() => { shadersRef.current?.setMode(shaderMode) }, [shaderMode])
 
