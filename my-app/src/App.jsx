@@ -3,7 +3,7 @@ import './App.css'
 import RoleplayPanel from './RoleplayPanel'
 import StoryFrame from './StoryFrame'
 import { getCharacter, isAvailable } from './characters/roster.js'
-import { initialSocialState, socialReducer, relationshipFor } from './characters/relationships.js'
+import { initialSocialState, socialReducer } from './characters/relationships.js'
 import ControlSection from './ControlSection'
 import WeatherControls from './WeatherControls'
 import { initialWeather, initialSimulation, stepWeather, resetSimulation } from './weatherSimulation'
@@ -139,11 +139,11 @@ useEffect(() => {
 
   function startEncounter(characterId) {
     selectPanel('story')
-    dispatchSocial({ type: 'start', characterId, day: worldDay, timeOfDay, view })
+    dispatchSocial({ type: 'start', id: crypto.randomUUID(), characterId, day: worldDay, timeOfDay, season: season.id, view })
     setStreetView(false)
     requestAnimationFrame(() => {
       if (!social.player) document.querySelector('.player-form input')?.focus()
-      else if (isAvailable(getCharacter(characterId), timeOfDay) && relationshipFor(social, characterId).lastDay !== worldDay) previewRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      else if (isAvailable(getCharacter(characterId), timeOfDay)) previewRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       else document.querySelector(`[data-character="${characterId}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
     })
   }
@@ -228,7 +228,7 @@ useEffect(() => {
           <div className="canvas-heading"><div><span className="section-label">Your little world</span><strong>{social.encounter ? getCharacter(social.encounter.characterId).location : view === 'room' ? 'Your room' : 'Your neighborhood'}</strong></div><span className="resolution-readout">{season.name} · {timeOfDay}</span></div>
           <nav className="world-navigation" aria-label="Explore your world"><button type="button" disabled={conversationPaused} aria-pressed={view === 'neighborhood'} onClick={() => setView('neighborhood')}>← Neighborhood</button><button type="button" disabled={conversationPaused} aria-pressed={view === 'room'} onClick={() => setView('room')}>Enter your room ↗</button>{view === 'neighborhood' && <button type="button" disabled={conversationPaused} aria-pressed={streetView} onClick={() => setStreetView(!streetView)}>{streetView ? 'Exit street view' : 'Enter street view'}</button>}</nav>
           <div ref={previewRef} id="game-preview" tabIndex={-1} className={`preview-stage${social.encounter ? ' story-active' : ''}`}>
-            {social.encounter ? <StoryFrame key={`${social.encounter.characterId}:${social.encounter.day}`} state={social} dispatch={dispatchSocial} onLeave={leaveEncounter} /> : view === 'room' ? <RoomCanvas player={social.player} dayPhase={dayPhase} renderResolution={renderResolution} weather={weather} simulation={simulation} shaderMode={shaderMode} season={season} /> : <NeighborhoodCanvas player={social.player} playerPoseRef={playerPoseRef} timeOfDay={timeOfDay} onMeetCharacter={startEncounter} dayPhase={dayPhase} houseOptions={houseOptions} streetLightOptions={streetLightOptions} streetView={streetView} onExitStreet={() => setStreetView(false)} voxelDensity={voxelDensity} renderResolution={renderResolution} weather={weather} simulation={simulation} shaderMode={shaderMode} season={season} onEnterRoom={() => { if (!conversationPaused) setView('room') }} />}
+            {social.encounter ? <StoryFrame key={social.encounter.id} state={social} dispatch={dispatchSocial} onLeave={leaveEncounter} /> : view === 'room' ? <RoomCanvas player={social.player} dayPhase={dayPhase} renderResolution={renderResolution} weather={weather} simulation={simulation} shaderMode={shaderMode} season={season} /> : <NeighborhoodCanvas player={social.player} playerPoseRef={playerPoseRef} timeOfDay={timeOfDay} onMeetCharacter={startEncounter} dayPhase={dayPhase} houseOptions={houseOptions} streetLightOptions={streetLightOptions} streetView={streetView} onExitStreet={() => setStreetView(false)} voxelDensity={voxelDensity} renderResolution={renderResolution} weather={weather} simulation={simulation} shaderMode={shaderMode} season={season} onEnterRoom={() => { if (!conversationPaused) setView('room') }} />}
             {!social.encounter && <div className={`world-hud ${timeOfDay.toLowerCase()}`} role="status" aria-live="polite" aria-label={`${season.name}, day ${seasonDay} of 90, ${timeOfDay}, ${Math.round(dayPhase * 100)} percent through the day and night cycle`}>
               <div className="hud-cycle" title={`${timeOfDay} · ${Math.round(dayPhase * 100)}% through the cycle`}>
                 <div className="day-cycle-ring">

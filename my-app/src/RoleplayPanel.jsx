@@ -2,7 +2,7 @@ import { useState } from 'react'
 import CharacterPortrait from './CharacterPortrait'
 import { defaultAppearance, normalizeAppearance, skinTones, hairColors, outfitColors, hairStyles } from './characters/appearance.js'
 import { characters, isAvailable } from './characters/roster.js'
-import { friendshipLabel, relationshipFor } from './characters/relationships.js'
+import { friendshipLabel, relationshipFeeling, relationshipFor } from './characters/relationships.js'
 import './RoleplayPanel.css'
 
 function PlayerForm({ player, onSave, onCancel }) {
@@ -48,17 +48,19 @@ export default function RoleplayPanel({ state, dispatch, timeOfDay, day, view, o
       const bond = relationshipFor(state, person.id)
       const available = isAvailable(person, timeOfDay)
       const visited = bond.lastDay === day
-      const disabled = !state.player || editing || !!encounter || !available || visited || view !== 'neighborhood'
+      const disabled = !state.player || editing || !!encounter || !available || view !== 'neighborhood'
       return <article className="character-card" data-character={person.id} key={person.id}>
         <CharacterPortrait appearance={person} name={person.name} /><div className="character-heading"><div><h3>{person.name}</h3><small>{person.pronouns} · {person.age}</small></div></div>
         <p>{person.description}</p><p className="character-location">{person.location}<small>{person.activity.setting}</small></p>
         <p className="relationship-label">{friendshipLabel(bond.friendship)} · {bond.visits} {bond.visits === 1 ? 'visit' : 'visits'}{bond.romantic ? ' · ♡ Mutual interest' : ''}</p>
+        {bond.visits > 0 && <small className="relationship-feeling">{relationshipFeeling(bond)}</small>}
         <meter min="0" max="100" value={bond.friendship} aria-label={`Friendship with ${person.name}`}>{bond.friendship} / 100</meter>
-        <p className="character-availability">{visited ? 'You spent time together today. See you tomorrow!' : available ? person.activity.invitation : `Usually here: ${person.available.join(', ').toLowerCase()}.`}</p>
+        <p className="character-availability">{available ? (visited ? 'Welcome back. There’s always more to talk about.' : person.activity.invitation) : `Usually here: ${person.available.join(', ').toLowerCase()}.`}</p>
         <button type="button" disabled={disabled} onClick={() => onStart(person.id)}>{person.activity.title}</button>
         {bond.memory && <small className="character-memory">Last memory: {bond.memory}</small>}
+        {bond.lastReflection && <small className="character-memory">{person.name}’s impression: {bond.lastReflection}</small>}
       </article>
     })}</div>
-    <p className="social-note">{!state.player ? 'Create your character to meet the neighbors. ' : ''}Friendships grow through shared moments, once per character each day. Romance is optional. Your character and relationships last for this visit and reset on reload.</p>
+    <p className="social-note">{!state.player ? 'Create your character to meet the neighbors. ' : ''}Each visit tells a small story within 10 spoken lines. Your choices shape trust, comfort, and what your neighbor remembers. Relationship scores change once per character each day; you can revisit anytime. Romance is optional. Progress resets on reload.</p>
   </section>
 }

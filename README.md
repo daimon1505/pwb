@@ -1,234 +1,205 @@
 # The season you call home
 
-A pastel voxel neighborhood where you can create a character, shape your surroundings, and get to know the people who live there. The project combines worldbuilding with short, visual conversations about ordinary shared activities: eating ramen, reading, and taking a café break.
+![World gameplay: the pastel voxel neighborhood with the player, meeting-place markers, and the season and time display.](my-app/docs/images/2026-11-04/neighborhood.png)
+
+A pastel voxel neighborhood for creating a character, shaping your surroundings, and building friendships through ramen dates, reading, and café breaks.
 
 ## 1. Basis and foundation
 
-My ideas came from dating simulation games, including **Tears of Themis**, and the way they let the player step into a character’s role. A conversation becomes an event through the person on screen, the player’s responses, and the place around them. I want to bring that feeling into a small neighborhood that the player can also explore and customize.
+My ideas came from dating simulation games such as **Tears of Themis**. I wanted to bring their character-focused conversations into a neighborhood that players can explore and customize.
 
-The question guiding the project is: **How can a digital neighborhood feel personal through both the places I shape and the relationships I build?**
+**How can a digital neighborhood feel personal through both its places and its relationships?**
 
 ### Reference: Tears of Themis
 
-<img src="my-app/docs/images/references/tears-of-themis-dialogue.png" width="300" alt="Supplied Tears of Themis reference: a large character against an outdoor setting, with the player's portrait beside a translucent dialogue box.">
+<img src="my-app/docs/images/references/tears-of-themis-dialogue.png" width="260" alt="Tears of Themis reference showing a large conversation partner, a smaller player portrait, and a translucent dialogue box.">
 
-*Reference image supplied for this project. Game: [Tears of Themis — HoYoverse / miHoYo](https://tot.hoyoverse.com/en-us/).*
+*Supplied reference: [Tears of Themis — HoYoverse / miHoYo](https://tot.hoyoverse.com/en-us/).*
 
-**Picture debrief.** The other character occupies most of the screen, while the player’s smaller portrait appears beside the dialogue. The name label identifies the speaker, and the setting remains visible behind the exchange. The composition makes a conversation feel directed toward the player while giving the player a visible presence of their own.
-
-**What I take from it.** My game keeps the conversation partner facing the viewer and places the player’s avatar at the left of the chatbox. Response choices let the player participate in the exchange. The surrounding scene explains where the meeting happens.
+**Debrief:** The large character, smaller player portrait, and visible setting make the exchange feel personal. My prototype borrows that composition so both participants remain present during dialogue.
 
 ### Reference: RE: Alistair++
 
-<img src="my-app/docs/images/references/re-alistair-dialogue.png" width="480" alt="Supplied RE: Alistair++ reference: Merui's portrait overlaps the left of a framed dialogue box, with another character in a school hallway behind it.">
+<img src="my-app/docs/images/references/re-alistair-dialogue.png" width="480" alt="RE: Alistair++ reference showing Merui's portrait overlapping a bottom dialogue frame against a school hallway.">
 
-*Reference image supplied for this project. Game: [RE: Alistair++ — sakevisual](https://sakevisual.itch.io/re-alistair).*
+*Supplied reference: [RE: Alistair++ — sakevisual](https://sakevisual.itch.io/re-alistair).*
 
-**Picture debrief.** The hallway, central character, and bottom dialogue frame are readable together. The player portrait overlaps the box, and the speaker’s name sits on its edge. This gives a clear arrangement for showing a place, two participants, and a conversation within one frame.
+**Debrief:** The overlapping portrait, speaker label, and bottom chatbox keep the conversation readable without hiding its location. I adapted this layout into voxel characters and pastel interiors.
 
-**What I take from it.** This reference helped shape the bottom dialogue frame, overlapping player portrait, and speaker label. I translated that arrangement into simple voxel figures, pastel colors, and everyday neighborhood interiors. The visual-novel composition connects to an explorable world: selecting a meeting place in the neighborhood leads to a conversation inside it.
+### My interpretation
 
-### How those references became my prototype
+![Jane seated across a ramen-shop table, with the player portrait at the lower left of the dialogue box.](my-app/docs/images/2026-11-04/ramen-conversation.png)
 
-![Current voxel conversation with Jane seated across a ramen-shop table; the player portrait overlaps the lower-left dialogue frame.](my-app/docs/images/2026-11-04/ramen-conversation.png)
+*November 4 prototype: Jane at Moonlight Noodles. This capture shows the earlier scripted build; generated dialogue keeps this layout.*
 
-*Current local prototype, November 4, 2026: meeting Jane inside Moonlight Noodles.*
-
-The reference images suggested a conversation layout; the voxel prototype gives it a spatial setting. Jane sits across a table, the bowls rest between us, and the shop’s lanterns and kitchen counter establish the activity. The same character model is used for the player’s portrait and their avatar in the world.
-
-This arrangement developed through trial and revision. Earlier versions put the social controls below the game, then showed characters holding props in front of storefronts. That made eating ramen look like standing in the street. Moving the activity indoors, placing objects on tables, and bringing the story controls into a side tab made the setting and action more consistent.
-
-The pastel direction also draws on the project’s [initial style guide](STYLE-GUIDE.md), which names TouchDesigner and Max/MSP as references for modular controls. Those ideas appear in grouped, collapsible world settings. The game’s current focus is on recognizable places, a visible player, and optional friendship or romance. Whether those elements create lasting attachment still needs playtesting.
+The bowls, table, lanterns, and kitchen counter give the conversation a place and an activity. Earlier versions showed characters holding props on the street; moving them indoors made the action more believable. The [style guide](STYLE-GUIDE.md) also informed the pastel palette and grouped worldbuilding controls.
 
 ## 2. How to play
 
-### Start your character and explore
+### Create your character
 
-1. Open the game and choose **Characters & story** in the right panel. On a phone, this panel sits below the game.
-2. Enter a name, choose your hairstyle and colors, and select **Begin your story**. Your voxel avatar appears in the neighborhood and bedroom. You can edit your character later.
-3. Drag the neighborhood to look around and scroll to zoom. Click your house, or select **Enter your room**, to visit the bedroom.
-4. Select **Enter street view** to walk with **WASD**, the **arrow keys**, or the on-screen controls. Drag to turn; **Escape** returns to the overview.
-5. Switch to **World building** to change your house, season, time, weather, and rendering settings. Switching tabs keeps your edits and progress during the visit.
+Open **Characters & story**, enter a name, choose your look, and select **Begin your story**. Your avatar appears in the world and in conversations. The right-side panel moves below the game on phones.
 
-![Current neighborhood showing the library, café, and ramen-shop meeting markers.](my-app/docs/images/2026-11-04/neighborhood.png)
+<img src="my-app/docs/images/2026-11-04/character-setup.png" width="280" alt="Character setup with River's voxel preview, hairstyle selector, and skin, hair, and outfit color swatches.">
 
-*The neighborhood is a fixed layout built from voxels. Meeting markers connect its buildings to the activities inside.*
+*Choose a name and appearance; edit them later from the story tab.*
+
+### Explore and build
+
+| Control | Action |
+| --- | --- |
+| Drag / scroll | Look around / zoom |
+| Enter street view | Walk with WASD, arrows, or the on-screen buttons; Escape exits |
+| Click your house / Enter your room | Visit your bedroom |
+| World building tab | Change the house, seasons, time, weather, and rendering |
+| Characters & story tab | Meet neighbors and review relationships |
+
+Click a meeting building or its marker to visit the character inside.
+
+| Walk through the neighborhood | Return to your room |
+| --- | --- |
+| ![The player's voxel avatar walking along the street with on-screen movement controls.](my-app/docs/images/2026-11-04/street-walk.png) | ![The player inside a pastel bedroom with a bed, desk, window, and seasonal furnishings.](my-app/docs/images/2026-11-04/bedroom-with-player.png) |
+| The camera follows your character. | Your chosen appearance carries between views. |
 
 ### Meet the neighbors
 
-Click a meeting building or its rooftop marker, or select an activity in **Characters & story**.
-
-| Character | Where you meet | Activity | Available | Relationship options |
-| --- | --- | --- | --- | --- |
-| Jane | Moonlight Noodles | Eat ramen in a booth | Day, dusk, night | Friendship; optional date invitation |
-| Theo | Little Chapter Library | Read at the library table | Dawn, day | Friendship; optional date invitation |
-| Mina | Peach Blossom Café | Share a break at the window table | Day, dusk | Friendship |
-
-Choose a response in the dialogue box. Your reply appears first; **Continue** advances to the other character’s answer. **Conversation history** shows the lines you have already read. **Leave for now** returns to the neighborhood without awarding progress for an unfinished activity.
-
-Completing an activity adds **10 friendship points**, once per character per simulated day. At 10 points you are acquaintances, at 20 friends, and at 40 close friends; the score stops at 100. After a previous completed visit, Jane and Theo offer an optional date invitation. Friendship choices keep the relationship on the friendship path.
-
-**Your story so far** shows completed shared moments and friendships. Each character card also shows visit counts and the most recent memory. To revisit after completing an activity, use **World building → Seasons & time → +1 day**, or wait for the next day. The calendar and world controls pause while a conversation is open; you can still switch tabs.
-
-![Current game layout with a ramen conversation in the main frame and character setup, progress, and cards in the right-side story tab.](my-app/docs/images/2026-11-04/game-and-story-tab.png)
-
-*The main frame carries the conversation; the right panel switches between the story and worldbuilding tools.*
-
-### Example places and activities
+| Character | Activity and place | Available | Relationships |
+| --- | --- | --- | --- |
+| Jane | Ramen at Moonlight Noodles | Day, dusk, night | Friendship; optional romance |
+| Theo | Reading at Little Chapter Library | Dawn, day | Friendship; optional romance |
+| Mina | A break at Peach Blossom Café | Day, dusk | Friendship |
 
 | Reading with Theo | A café break with Mina |
 | --- | --- |
-| ![Theo seated at a library table with an open book, shelves, and a reading lamp.](my-app/docs/images/2026-11-04/library-conversation.png) | ![Mina seated at a café window table with coffee, a sketchbook, and a pastry.](my-app/docs/images/2026-11-04/cafe-conversation.png) |
-| Bookshelves, a reading lamp, and an open book establish the library. | Windows facing the street connect Mina’s observations to the neighborhood. |
+| ![Theo at a library table with an open book, shelves, and a reading lamp.](my-app/docs/images/2026-11-04/library-conversation.png) | ![Mina at a café window table with coffee, a sketchbook, and a pastry.](my-app/docs/images/2026-11-04/cafe-conversation.png) |
 
-These are composed indoor conversation scenes. Free walking inside the shops, longer story routes, and quests are future work. World settings, character details, and relationships currently **reset when the page reloads**, including when signed in.
+Choose one of two responses, then use **Continue** to hear the reply. Each visit tells a small story: make room for different tastes with Jane, discuss a gentle or funny passage with Theo, or respond to an imperfect sketch with Mina. Three decisions and a closing exchange conclude the visit in **nine spoken lines**, within a ten-line maximum. There is no typing box. **Conversation history** shows previously read lines; **Leave for now** exits an unfinished activity without a reward.
+
+| Review the conversation | Complete a shared moment |
+| --- | --- |
+| ![Conversation history showing the dialogue exchanged with Jane.](my-app/docs/images/2026-11-04/conversation-history.png) | ![Jane's closing dialogue and the Acquaintance friendship milestone after completing an activity.](my-app/docs/images/2026-11-04/friendship-milestone.png) |
+
+Choices also affect **trust and comfort**. Respectful disagreement can deepen understanding, keeping things light builds comfort, and dismissing a concern can leave distance. The ending and later openings reflect those choices. Relationship scores change once per character each day; memories and impressions can still change on revisits.
+
+A completed visit adds **10 friendship points**, once per character per simulated day: acquaintance at 10, friend at 20, close friend at 40, capped at 100. Jane and Theo offer an optional date invitation after a previous visit. Revisit anytime for new conversations; **+1 day** makes another friendship reward available.
+
+![Conversation in the main game frame beside the Characters & story tab, showing character cards and shared-moment progress.](my-app/docs/images/2026-11-04/game-and-story-tab.png)
+
+*Tabs preserve your edits during the visit. World controls and the calendar pause during conversations.*
+
+**Current limits:** No key is needed for the labeled offline demo, which uses limited dialogue patterns. AI conversations need a local OpenAI key ([setup](my-app/docs/DIALOGUE.md)). Progress resets on reload, even when signed in. Interiors are seated conversation scenes; free indoor walking, quests, and longer story routes are future work.
 
 ## 3. Technical breakdown — how it was built
 
-The app lives in [`my-app`](my-app). It uses **React** for the interface and shared state, **Three.js** for the 3D scenes, **Vite** for development and builds, and **Firebase** for authentication and basic account profiles. The versions used by the project are recorded in [`package.json`](my-app/package.json) and its lockfile.
+The app lives in [`my-app`](my-app). **React** manages the interface and state; **Three.js** renders the world; **Vite** runs development and builds; **Firebase** handles accounts.
 
-### Constructing the world and characters
+| System | How it works | Source |
+| --- | --- | --- |
+| Neighborhood | Fixed coordinates and repeated box geometry form the town. Instanced meshes share geometry and materials; voxel density changes block size. | [NeighborhoodCanvas.jsx](my-app/src/NeighborhoodCanvas.jsx) |
+| Player and cast | A shared cube-built model supports hairstyles, colors, walking, seated poses, and live portraits. | [model.js](my-app/src/characters/model.js), [CharacterPortrait.jsx](my-app/src/CharacterPortrait.jsx) |
+| Places and dialogue | Venue definitions link buildings to interiors. Seeded personas guide AI dialogue; the game defines objectives, choices, and rewards. Compact memory carries between visits in the same session. | [venues.js](my-app/src/characters/venues.js), [roster.js](my-app/src/characters/roster.js), [relationships.js](my-app/src/characters/relationships.js) |
+| Conversation view | React dialogue controls overlay a Three.js interior. Activity props sit on shared tables. | [StoryFrame.jsx](my-app/src/StoryFrame.jsx), [activityScene.js](my-app/src/characters/activityScene.js) |
+| Time and weather | Five-minute days, 90-day seasons, seasonal sunlight, and separate play/pause/reset clocks for weather. Day skips do not advance weather. | [App.jsx](my-app/src/App.jsx), [solarCycle.js](my-app/src/solarCycle.js), [weatherSimulation.js](my-app/src/weatherSimulation.js) |
+| Accounts and progress | Firebase stores basic account profiles. World and relationship progress currently stay in page state. | [profile.js](my-app/src/profile.js) |
 
-The neighborhood is assembled in code from box geometry. Buildings, roofs, windows, roads, trees, and signs use fixed coordinates. Repeated neighborhood blocks are grouped into Three.js **instanced meshes**, which let many cubes share geometry and material. Voxel density changes the size and number of blocks while retaining the building shapes. Procedural construction produces this designed town layout; it does not generate a new map each visit.
-
-The characters share a cube-built model with interchangeable hairstyles and colors. Portraits render that model in their own small canvases. The street camera follows the visible player, while the conversation scenes use a seated pose and place activity props on the table. React’s dialogue frame sits over the 3D interior, keeping text and response buttons accessible as ordinary interface controls.
-
-### Connecting places to stories
-
-The main interaction follows this sequence:
-
-```text
-Click a building / choose an activity
-  → resolve its venue and character
-  → check player setup, availability, and today's visit
-  → open the matching indoor scene
-  → choose a reply → show the player's line → Continue → show the reply
-  → finish the exchange → update friendship, visit count, and memory
-  → return to the neighborhood
-```
-
-[`venues.js`](my-app/src/characters/venues.js) connects place names, map coordinates, and interior types. [`roster.js`](my-app/src/characters/roster.js) defines the cast, schedules, activities, and branching dialogue. [`relationships.js`](my-app/src/characters/relationships.js) handles the allowed transitions and rewards, including rejecting invalid choices and repeat rewards on the same day.
-
-The dialogue is authored in advance. Characters do not call an AI model or invent responses. Developers curate the cast in source; players customize their own avatar. Future character curation will remain a developer feature. See the [character guide](my-app/docs/CHARACTERS.md) for the current editing structure.
-
-### Time, atmosphere, and continuity
-
-[`App.jsx`](my-app/src/App.jsx) holds the shared world and story state. One simulated day takes five real minutes at normal speed, and a season lasts 90 simulated days. A latitude-based [solar calculation](my-app/src/solarCycle.js) changes light direction, daylight, and twilight by season. The bedroom and neighborhood share time and settings.
-
-Weather uses separate simulation clocks for rain, snow, wind, plant growth, and fog. Each can play, pause, and reset independently. Skipping a calendar day does not advance a full day of weather. These systems produce simplified visual changes rather than a complete climate or ecosystem simulation.
-
-Firebase currently handles sign-in and a basic profile record. House settings, the world clock, and relationships remain in page state; saving and restoring a visit is still unimplemented.
-
-| Main source | Responsibility |
-| --- | --- |
-| [App.jsx](my-app/src/App.jsx) | Shared state, calendar, navigation, and right-side tabs |
-| [NeighborhoodCanvas.jsx](my-app/src/NeighborhoodCanvas.jsx) / [RoomCanvas.jsx](my-app/src/RoomCanvas.jsx) | Neighborhood geometry, clickable buildings, bedroom, and lighting |
-| [streetView.js](my-app/src/streetView.js) | Walking boundaries, movement, and follow camera |
-| [model.js](my-app/src/characters/model.js) / [CharacterPortrait.jsx](my-app/src/CharacterPortrait.jsx) | Shared voxel characters and live portraits |
-| [StoryFrame.jsx](my-app/src/StoryFrame.jsx) / [activityScene.js](my-app/src/characters/activityScene.js) | Speaker turns, choices, history, and indoor meeting scenes |
-| [RoleplayPanel.jsx](my-app/src/RoleplayPanel.jsx) | Player setup, character cards, and progress display |
-| [weatherSimulation.js](my-app/src/weatherSimulation.js) / [weatherScene.js](my-app/src/weatherScene.js) | Weather rules, clocks, and visible effects |
-| [Tests](my-app/tests) | Dialogue branches, relationships, avatars, venue links, and scene cleanup |
+The interaction loop is **choose a venue → check availability → play the conversation → update friendship and memory → return outside**. AI dialogue uses stable personalities through a server-only OpenAI connection; without a key, a labeled offline demo keeps visits playable. Developers curate the cast; players customize their own avatar. See the [character guide](my-app/docs/CHARACTERS.md) for editing details.
 
 ## 4. Progress updates by class
 
-These updates are grouped by the dated work available in Git history and [project notes](PROGRESS.md). The dates identify recorded milestones for class review; exact class numbers and work from undocumented sessions are not reconstructed. The October 6 Firebase preparation is included with the October 7 update.
+Dates follow recorded commits and [project notes](PROGRESS.md), rather than an exact attendance log. Undocumented sessions are left out; October 6 Firebase preparation is grouped with October 7.
 
-### September 2, 2026 — Getting the foundation running
+### September 2, 2026 — Foundation
 
-**Work recorded:** React setup, learning resources, and an initial visual style guide (`fe20dc9`). I established a browser-based starting point and a palette of pastel accents with modular controls.
+**Trial:** Set up React, learning resources, and a pastel style guide with a dark canvas (`fe20dc9`). **Next:** Learn how rendering controls can shape a world; the neighborhood and relationships came later.
 
-**Trial and limitation:** The style guide combined soft colors with a dark canvas. It provided a direction for the interface, but the repository at this point did not demonstrate the later neighborhood or relationship system.
+### September 9, 2026 — Noise and simulation
 
-**Next direction:** Use rendering experiments to learn how parameters can change a world. The [React and Three.js resources](Tutorials/ThreeJS-React-Resources.md) record that technical foundation.
+**Trial:** Studied frequency, octaves, shaping, and amplitude in [noise equations](noise_equations.md) (`411b49c`). Retained components also explore terrain and erosion.
 
-### September 9, 2026 — Noise and simulation experiments
+**Lesson:** Changing terrain did not provide recognizable destinations. The later design shifted to a fixed voxel neighborhood; the exact pivot date was not recorded.
 
-**Work recorded:** [Noise equations](noise_equations.md) describing frequency, octaves, shaping, amplitude, and resolution (`411b49c`). The retained terrain and erosion components also show experiments with displaced surfaces, water movement, erosion, and evaporation.
-
-**What the experiment exposed:** A changing surface can demonstrate procedural rules, but it does not supply recognizable destinations or a place for a character to inhabit.
-
-**Revision:** The later world uses a fixed voxel neighborhood. The terrain experiments remain in the source as earlier studies and are no longer part of the active interface. The archive does not contain a precise date or comparative user test for that pivot.
-
-### October 7, 2026 — From terrain to a neighborhood
-
-**Work recorded:** Neighborhood buildings, an enterable bedroom, street navigation, seasonal weather, and illustrated rules (`108afa1`, `4fc36e2`). Firebase setup notes were added the day before (`a08ec0d`).
+### October 7, 2026 — A recognizable neighborhood
 
 | Archived neighborhood | Archived bedroom |
 | --- | --- |
-| ![Archived October 7 spring neighborhood, before the current meeting markers and story interface.](my-app/docs/images/neighborhood-spring.png) | ![Archived October 7 winter bedroom, showing seasonal furnishings.](my-app/docs/images/room-winter.png) |
+| ![Archived October 7 spring neighborhood before the story interface and current meeting markers.](my-app/docs/images/neighborhood-spring.png) | ![Archived October 7 winter bedroom with seasonal furnishings.](my-app/docs/images/room-winter.png) |
 
-*These are archived October 7 views, not screenshots of the current interface.*
+*Historical October 7 screenshots.*
 
-**Result and limit:** Recognizable buildings and domestic details gave the world a more specific identity. Seasonal presets changed the atmosphere, but selecting a preset did not yet establish the daily rhythm introduced later. Account work also did not amount to saving the world.
+**Built:** Neighborhood, bedroom, street navigation, and seasonal weather (`108afa1`, `4fc36e2`), following Firebase setup notes (`a08ec0d`). **Limit:** Seasonal presets changed the mood, but daily rhythms and world saving were still missing.
 
-**Next direction:** Make time visible and give players more control over their house.
+### October 21, 2026 — Customization, time, and lighting
 
-### October 21, 2026 — House customization, passing time, and lighting repairs
+**Built:** House controls, a lighter interface, automatic seasons, day/night, and streetlights (`f503669`). **Problem:** Light leaked through voxel buildings. **Revision:** Downward spotlights, tuned shadows, and overlapping cubes reduced gaps; controlled before/after measurements were not recorded.
 
-**Work recorded:** House height, roof, porch, chimney, and dormer controls; a lighter interface; day/night; automatic seasons; and streetlights (`f503669`).
+| Winter atmosphere | Night lighting |
+| --- | --- |
+| ![Current winter neighborhood with snow-covered buildings and the seasonal HUD.](my-app/docs/images/2026-11-04/winter-neighborhood.png) | ![Current neighborhood at night, with streetlight brightness set to 250 percent.](my-app/docs/images/2026-11-04/night-neighborhood.png) |
 
-**Problem and revision:** The progress notes record light leaking through the voxel buildings. The revision uses downward spotlights, tuned shadows and falloff, and slightly overlapping cubes to close seams. This showed that lighting and the geometry receiving it had to be adjusted together. The notes do not include controlled before/after images or measured performance results.
+*November 4 captures illustrating systems developed earlier; these are not October 21 screenshots. Night view uses 250% streetlight brightness.*
 
-**Another tradeoff:** A 90-day season takes 7.5 real hours at normal speed. Faster playback and day skips make the changes visible in a short demonstration. The appropriate pace still needs testing with players.
+**Tradeoff:** A season takes 7.5 real hours at normal speed, so faster playback and day skips help demonstrations. The pacing still needs player testing.
 
-**Remaining limit:** Authentication exists, but reloading still loses the customized world. Saving a place is a separate task from identifying its visitor.
+### November 4, 2026 — Characters and visual storytelling
 
-### November 4, 2026 — Roleplay, visual conversations, and meaningful locations
+Repository cleanup (`c5444b6`) was followed by the character and story update (`5a12aec`). The pictures above document this iteration.
 
-**Work recorded:** Repository consolidation (`c5444b6`), followed by the current local character and story iterations. The latest social features are documented in the working files and [progress notes](PROGRESS.md).
+| Trial or problem | Revision |
+| --- | --- |
+| Places had no shared social activities. | Added three characters, branching conversations, friendship, and optional romance. |
+| The player’s identity was mostly text. | Added a visible avatar and appearance choices; removed gender selection. |
+| Social controls sat below the world. | Moved conversations into the main frame and progress into a right-side tab. |
+| Holding ramen outside felt disconnected from the activity. | Created indoor tables and linked them to clickable neighborhood venues. |
 
-| Trial or problem | Revision | What it changes |
-| --- | --- | --- |
-| The neighborhood had places to explore but no shared character activities. | Added Jane, Theo, and Mina, authored dialogue, friendship, and optional romantic interest. | Gives players a reason to meet someone and return. |
-| Player identity was text-based and initially included gender selection. | Added a visible voxel avatar and appearance controls, then removed the gender selector. | The player introduces themselves through a name and look. |
-| Social interactions sat below the main world view. | Moved conversations into the game frame and character/progress controls into a right-side tab. | Keeps the scene, dialogue, and story tools together. |
-| The conversation composition needed a clearer player presence. | Used the supplied visual-novel references to place the player portrait at the left of the bottom chatbox. | Both participants remain visible while taking turns. |
-| Holding ramen in front of a storefront looked like eating in the street. | Added seated interiors and placed props on tables; turned the bookshop into Little Chapter Library. | Eating, reading, and sketching now happen in appropriate places. |
-| Meeting places and the story needed to connect. | Linked building clicks, character cards, and interior scenes through shared venue definitions. | A location on the map opens its corresponding activity. |
+#### Follow-up — Making conversations purposeful
 
-**Verification recorded:** Twelve automated tests pass. They cover dialogue paths, relationship rules, appearance, movement, venue links, seated models, table props, reduced motion, and scene cleanup. Desktop/mobile checks cover tabs, entrances, conversations, history, completion, cancellation, and layout. The production build and changed-code lint pass. The build still reports a large JavaScript bundle; full-project lint has five existing errors in the unused `GeoCanvas.jsx` component.
+I began moving from fixed scripts toward AI dialogue that responds in character while preserving the two-option layout. Activities and options remain developer-authored; AI supplies the character's wording.
 
-**What remains open:** The conversations are short and repeatable. Relationship points measure completed interactions, not nuanced character memory. There are no recorded visitor studies showing whether the current presentation makes the relationships or neighborhood feel personal.
+| Trial or difficulty | Revision and lesson |
+| --- | --- |
+| Fixed branches repeated on each visit. | Added stable randomized personas, a server-only OpenAI connection, and compact shared memory to support variation and continuity. |
+| No API key was available to test generation. | Added a labeled offline demo with finite patterns. It makes the interaction playable, but cannot demonstrate live AI quality. |
+| Offline replies kept introducing unrelated personality topics. | Kept the subject tied to the venue and activity; personality shapes delivery. Replies now have a 180-character limit. |
+| Short exchanges could still continue without achieving anything. | Added three decisions toward one shared outcome, followed by a goodbye: nine spoken lines total, with a hard maximum of ten. |
+| Writing expectations needed to remain consistent across revisions. | Documented a reusable [dialogue skill](skills/pwb-neighborhood-dialogue/SKILL.md) and [conversation guidelines](my-app/docs/CONVERSATION_GUIDELINES.md), supported by game and server checks. |
 
-### What to record after each next class
+![Offline demo of Jane confirming the player's chosen ramen bowl, with the shared goal, line counter, and two closing options visible.](my-app/docs/images/2026-11-04/ramen-objective.png)
 
-For each class update, add the **date, question, trial, screenshot, observation, revision, and next step**. Keep an unsuccessful result when it explains a decision. Screenshots should identify their date and whether they show an experiment or the current build.
+*November 4 offline demo: the bowl reflects all three choices. Line seven resolves the goal; the final player response and farewell conclude the visit at nine lines.*
 
-The next useful comparisons are dialogue readability on different screens, whether players understand how to revisit characters, and whether the same character feels familiar across multiple activities. Longer stories, developer cast curation, and saved progress are the next development directions.
+**The harder problem: human dynamics.** My aim is for characters to feel like people with their own perspectives. A completed activity gives the exchange purpose, but does not establish emotional meaning on its own:
 
-## 5. Run the project locally
+- **Personality and reciprocity:** A list of traits can become repetitive quirks. Characters need to respond to what the player chose while retaining preferences of their own; constant agreement risks making the exchange feel like a checklist.
+- **Brevity and emotional pace:** The ten-line limit keeps visits focused, but leaves little room for hesitation, small disagreements, or gradual disclosure. Friendship and optional romance need believable pacing and room for refusal.
+- **Memory and trust:** Remembering a choice can support continuity, but the summary can lose context and resets on reload. Friendship points currently measure completed visits, not trust, compatibility, or whether someone felt understood.
 
-Use Node.js **22.13+ in the 22.x series, or 24+**, npm, and a browser with WebGL. From the repository root:
+**Checked so far:** The latest implementation passed 25 automated tests, desktop/mobile checks, a production build, and changed-code lint. These verify mechanics, not human realism. Live AI dialogue remains untested without a key; the existing bundle advisory and legacy lint errors remain.
+
+**Later revision:** Replaced the question checklist with small story arcs, distinct reactions, and choice-dependent trust and comfort. Characters retain their own views, respect light endings, and remember a tentative impression for the next visit. The offline demo uses finite authored scenes; AI wording follows the same facts and choices.
+
+**Next experiment:** Connect a key and compare repeated visits across characters. Ask playtesters whether responses acknowledge their choices, voices stay distinct, and closeness feels earned. Review those findings before expanding the cast or activities, and add persistent progress.
+
+## 5. Run locally
+
+Use Node.js **22.13+ in the 22.x series, or 24+**, npm, and a WebGL-capable browser.
 
 ```sh
 cd my-app
 npm ci
+# Copy .env.example to .env.local; a blank key runs the offline demo.
+# Replace demo Firebase values if you want real sign-in.
+npm run dev
 ```
 
-Create `my-app/.env.local` with your Firebase web-app configuration:
-
-```dotenv
-VITE_FIREBASE_API_KEY=your-web-api-key
-VITE_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=your-project-id
-VITE_FIREBASE_STORAGE_BUCKET=your-storage-bucket
-VITE_FIREBASE_MESSAGING_SENDER_ID=your-sender-id
-VITE_FIREBASE_APP_ID=your-web-app-id
-```
-
-Firebase initializes at startup. Configure its web app before running; enable Email/Password authentication and the appropriate Firestore profile access if you want accounts. Keep server credentials out of `VITE_` variables, which are included in the browser bundle. Local environment files are ignored by Git.
+Follow the [dialogue setup](my-app/docs/DIALOGUE.md) and [account configuration](FEATURES.md#run-locally) before running; keep server credentials out of browser-exposed `VITE_` variables. Restart Vite after environment changes.
 
 ```sh
-npm run dev      # Open the local URL printed by Vite
-npm run build    # Build dist/ without deploying
-npm run preview  # Preview the production build
-npm test         # Run the automated tests
-npm run lint     # Check the project with ESLint
+npm run build    # Build without deploying
+npm run preview  # Preview the build
+npm test         # Run automated tests
+npm run lint     # Check the project
 ```
 
-Restart Vite after changing environment variables. See [FEATURES.md](FEATURES.md) for detailed controls and setup, [WORLD_RULES.md](my-app/WORLD_RULES.md) for world rules, and [CHARACTERS.md](my-app/docs/CHARACTERS.md) for developer curation.
+More detail: [features and controls](FEATURES.md), [world rules](my-app/WORLD_RULES.md), [developer character guide](my-app/docs/CHARACTERS.md), [conversation guidelines](my-app/docs/CONVERSATION_GUIDELINES.md).
 
-## Image and reference notes
-
-The two dating-simulation screenshots were supplied as design references and are included here for analysis; their artwork belongs to the respective game creators. They are documentation images, not assets used in the playable game. The November 4 example pictures are captures of this local prototype. The October 7 pictures are retained as historical evidence. All images are stored in [`my-app/docs/images`](my-app/docs/images), so the README does not depend on temporary screenshot paths.
+*Image credits: the two supplied game references belong to their respective creators and are used for analysis, not as playable assets. Prototype captures and labeled historical screenshots are stored in [docs/images](my-app/docs/images).*

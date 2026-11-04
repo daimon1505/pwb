@@ -1,0 +1,4 @@
+interface:
+  display_name: "PWB Conversations"
+  short_description: "Write short neighborhood conversations with clear goals"
+  default_prompt: "Use $pwb-neighborhood-dialogue to write or review a short character visit with a clear objective for this PWB project."
