@@ -1,4 +1,4 @@
-# World rules — The season you call home
+# World rules — Your Pixel World
 
 Original world guide: October 7, 2026. Character encounter and avatar rules added November 4, 2026. See [FEATURES.md](../FEATURES.md) for the later time and house controls.
 
@@ -14,7 +14,7 @@ Leaving an activity early awards no progress. Player identity and relationships 
 
 You explore a pastel voxel neighborhood and can enter your furnished bedroom. The world uses second-person wording: “your house,” “your room,” and “your neighborhood.”
 
-The neighborhood layout is fixed. Code constructs its shapes procedurally, but each session does not generate a different town. The player has a chosen name and visible voxel avatar, with independent appearance choices. The avatar appears outdoors and in the bedroom; street view follows it while walking. Developer-curated neighbors have fixed locations and time-of-day availability, persona-guided generated dialogue, friendship, and optional romantic interest. AI dialogue requires a local OpenAI connection; without a key, a labeled offline demo uses finite authored story scenes. See [setup](docs/DIALOGUE.md). Persona profiles are stable, developer-owned combinations of random traits; short memories carry between visits until reload. There are no autonomous walking schedules, quests, shopping transactions, or win conditions.
+The neighborhood layout is fixed. Code constructs its shapes procedurally, but each session does not generate a different town. The player has a chosen name and visible voxel avatar, with independent appearance choices. The avatar appears outdoors and in the bedroom; street view follows it while walking. Developer-curated neighbors have time-of-day availability and choose destinations on a connected street network. They do not independently enter buildings. Their player-facing stories include friendship and optional romantic interest. AI dialogue requires a local OpenAI connection; without a key, a labeled offline demo uses finite authored story scenes. See [setup](docs/DIALOGUE.md). Persona profiles are stable, developer-owned combinations of random traits; short memories carry between visits until reload. There are no quests, shopping transactions, or win conditions.
 
 On a fresh page load:
 
@@ -143,6 +143,8 @@ These are seasonal presets. Their base snow, colors, and furnishings do not depe
 Unavailable simulation controls are disabled, including reset. Their clocks and progress are held, not erased. A simulation that was playing resumes when you return to a supported season. Rain particles disappear in winter; simulated snow and mist disappear outside winter. Existing plants and puddles remain visible even when their simulation is seasonally unavailable.
 
 ## 5. Shared simulation behavior
+
+Automatic weather selects season-appropriate settings for each simulated day. Skipping a day or changing the season selects that day’s forecast; weather accumulators themselves still advance in real elapsed simulation time. Manual changes switch off automatic generation until it is re-enabled in Weather & nature. Rain or snow can select a weather-specific repeat conversation; choices in that conversation, not weather itself, affect relationship scores.
 
 Each simulation has its own **Play/Pause**, **Reset**, clock, and accumulated state.
 
@@ -320,7 +322,7 @@ High voxel density can reveal patchiness from small voxel gaps, overlapping stre
 - Email/password account creation, sign-in, and sign-out are available through Firebase. A basic user profile may be created on sign-in; it does not save the world.
 - Exploration is not gated by signing in.
 - WebGL is required for the rendered scenes; a fallback message appears if a renderer cannot be created.
-- Weather is a simplified visual model. There is no full fluid simulation, temperature forecast, terrain erosion, plant ecology, or automatic season/day-night cycle.
+- Weather is a simplified procedural model. There is no full fluid simulation, real-world forecast, terrain erosion, or plant ecology.
 
 ## 13. Implementation references
 

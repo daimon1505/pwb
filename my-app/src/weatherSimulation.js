@@ -4,6 +4,45 @@ export const initialWeather = {
   plants: false, growthSpeed: .5, fog: false, humidity: .7,
 }
 export const initialSimulation = { rainTime: 0, snowTime: 0, windTime: 0, plantsTime: 0, fogTime: 0, rainDriftX: 0, rainDriftZ: 0, rainVelocityX: 0, rainVelocityZ: 0, snowDriftX: 0, snowDriftZ: 0, snowVelocityX: 0, snowVelocityZ: 0, water: 0, snow: 0, growth: 0, mist: 0 }
+
+export const WEATHER_THRESHOLDS = Object.freeze({ precipitation: .42, wind: .38, fog: .30 })
+
+// One reproducible forecast per simulated day and season; no API or real-time weather.
+export function dailyWeatherDetails(day, season) {
+  const key = `${Math.max(0, Math.floor(day))}:${season}`
+  let seed = 2166136261
+  for (const char of key) seed = Math.imul(seed ^ char.charCodeAt(0), 16777619) >>> 0
+  const daySeed = seed
+  const next = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296 }
+  const precipitationRoll = next()
+  const windRoll = next()
+  const wet = precipitationRoll < WEATHER_THRESHOLDS.precipitation
+  const windy = windRoll < WEATHER_THRESHOLDS.wind
+  const rain = wet && season !== 'winter'
+  const snow = wet && season === 'winter'
+  const round = (value) => Math.round(value * 20) / 20
+  const temperature = { spring: 14, summer: 25, autumn: 10, winter: -3 }[season] ?? 14
+  const rainfall = round(.3 + next() * .6)
+  const snowfall = round(.3 + next() * .6)
+  const selectedTemperature = Math.round(temperature + (next() - .5) * 6)
+  const windStrength = round(.2 + next() * .65)
+  const direction = Math.round(next() * 72) * 5
+  const fogRoll = season === 'winter' && !snow ? next() : null
+  const fog = fogRoll !== null && fogRoll < WEATHER_THRESHOLDS.fog
+  const humidity = round(.4 + next() * .5)
+  return { seed: daySeed, key, rolls: { precipitation: precipitationRoll, wind: windRoll, fog: fogRoll },
+    settings: { ...initialWeather, rain, snow, wind: windy, rainfall, snowfall, temperature: selectedTemperature, windStrength, direction, fog, humidity } }
+}
+
+export const generateDailyWeather = (day, season) => dailyWeatherDetails(day, season).settings
+
+export function weatherCondition(settings, season) {
+  if (settings.snow && season === 'winter' && settings.snowfall > 0) return 'snow'
+  if (settings.rain && season !== 'winter' && settings.rainfall > 0) return 'rain'
+  if (settings.wind && settings.windStrength > 0) return 'wind'
+  if (settings.fog && season === 'winter' && settings.humidity > 0) return 'fog'
+  return 'clear'
+}
 const clamp = (value) => Math.max(0, Math.min(1, value))
 export const simulationSeasons = {
   rain: ['spring', 'summer', 'autumn'],

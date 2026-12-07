@@ -1,0 +1,91 @@
+.game-tutorial { box-sizing: border-box; width: min(880px, calc(100vw - 32px)); max-width: none; max-height: min(830px, calc(100dvh - 40px)); padding: 0; border: 1px solid #dcc8de; border-radius: 22px; color: #514358; background: #fffafd; box-shadow: 0 24px 100px #3b254a40; font: 16px/1.55 var(--sans); overflow: hidden; }
+.game-tutorial[open] { display: flex; flex-direction: column; }
+.game-tutorial::backdrop { background: #38273d70; backdrop-filter: blur(5px); }
+.tutorial-header { display: flex; justify-content: space-between; align-items: start; gap: 12px; padding: 25px 30px 20px; background: linear-gradient(115deg, #f8e7f1, #f0e9fb); border-bottom: 1px solid #e8dae9; flex-shrink: 0; }
+.tutorial-header h2 { font: 600 clamp(24px, 3vw, 30px)/1.25 var(--heading); letter-spacing: -.8px; margin: 7px 0; }
+.tutorial-header p { font-size: 14px; margin: 0; color: #796880; }
+.game-tutorial button { font-family: var(--sans); cursor: pointer; }
+.tutorial-close { border: 1px solid #b79ac3; color: #62466e; background: #fffafd; border-radius: 10px; padding: 9px 12px; flex-shrink: 0; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.tutorial-close span { display: block; color: #8f668f; font-size: 12px; font-weight: 600; }
+.tutorial-body { display: grid; grid-template-columns: 190px minmax(0, 1fr); min-height: 0; }
+.tutorial-chapters { display: flex; flex-direction: column; gap: 7px; padding: 22px 13px; background: #f9f3fa; border-right: 1px solid #eaddf0; overflow-y: auto; }
+.tutorial-chapters button { display: flex; gap: 9px; align-items: center; text-align: left; padding: 12px 10px; border: 1px solid transparent; border-radius: 10px; color: #7a687e; background: transparent; font-size: 14px; }
+.tutorial-chapters button > span { font: 12px var(--mono); color: #956b8e; }
+.tutorial-chapters button[aria-current] { color: #5e426b; background: #ede1f3; border-color: #d4bedf; font-weight: 700; }
+.tutorial-chapters button:hover { background: #eee4f2; }
+.tutorial-chapters > p { margin: auto 10px 0; padding-top: 28px; font-size: 12px; color: #85738b; }
+.tutorial-article { overflow-y: auto; padding: 23px 28px 25px; overscroll-behavior: contain; scroll-behavior: auto; }
+.tutorial-kicker { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #8d6188; font-weight: 700; }
+.tutorial-article h3 { font: 600 23px/1.3 var(--heading); letter-spacing: -.5px; margin: 8px 0; color: #4d3958; }
+.tutorial-lead { color: #7a697e; margin: 0 0 18px; font-size: 14px; }
+.tutorial-steps { list-style: none; counter-reset: guide-step; margin: 22px 0 15px; padding: 0; display: grid; gap: 14px; }
+.tutorial-steps li { position: relative; padding-left: 31px; counter-increment: guide-step; }
+.tutorial-steps li::before { content: counter(guide-step); position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 7px; background: #f1e5f4; color: #8b648d; font-size: 12px; }
+.tutorial-steps strong { color: #584261; font-size: 14px; }
+.tutorial-steps p { color: #77687d; font-size: 14px; margin: 3px 0 0; }
+.tutorial-tip { padding: 12px 14px; border-radius: 10px; background: #f7f0e8; color: #806a5f; font-size: 13px; line-height: 1.65; }
+.tutorial-jump { border: 1px solid #cbb2d7; border-radius: 9px; padding: 10px 14px; color: #644771; background: #f5edf9; font-size: 14px; font-weight: 600; }
+.tutorial-jump span { margin-left: 8px; }
+.tutorial-jumps { display: flex; flex-wrap: wrap; gap: 8px; }
+.tutorial-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 15px 24px 8px; border-top: 1px solid #e5d9eb; flex-shrink: 0; }
+.tutorial-footer > div { display: flex; align-items: center; gap: 13px; }
+.tutorial-footer > div > span { color: #8b7494; font-size: 12px; white-space: nowrap; }
+.tutorial-skip, .tutorial-back { background: transparent; border: 0; color: #7d6587; padding: 9px 4px; font-size: 13px; }
+.tutorial-back:disabled { opacity: .4; cursor: default; }
+.tutorial-next { min-width: 98px; border: 0; border-radius: 9px; background: #876792; color: white; padding: 11px 15px; font-size: 14px; font-weight: 600; }
+.tutorial-next:hover { background: #70527c; }
+.tutorial-reopen { margin: 0; padding: 0 24px 13px; font-size: 12px; color: #8a778f; flex-shrink: 0; }
+.guide-cast { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.guide-cast > div { display: flex; flex-direction: column; align-items: center; background: linear-gradient(#f2e7f3, #fdf5fa); padding: 9px 8px 11px; border: 1px solid #e6d7eb; border-radius: 12px; text-align: center; }
+.guide-cast .voxel-portrait { width: 100%; height: 90px; min-height: 0; border: 0; background: transparent; }
+.guide-cast strong { font-size: 14px; margin-top: 3px; }
+.guide-cast small { font-size: 12px; color: #866e8d; line-height: 1.4; margin-top: 4px; }
+.guide-player { display: flex; align-items: center; gap: 24px; padding: 14px 24px; border: 1px solid #e2d0e9; border-radius: 14px; background: linear-gradient(115deg, #f1e3f5, #fff4f6); }
+.guide-player .voxel-portrait { width: 118px; height: 125px; min-height: 0; flex: 0 0 118px; border: 0; background: transparent; }
+.guide-player > div:last-child { display: grid; gap: 5px; }
+.guide-player span { color: #956c97; font-size: 12px; letter-spacing: 1px; font-weight: 700; }
+.guide-player strong { color: #573f62; font: 600 18px var(--heading); }
+.guide-player small, .guide-player p { color: #806e85; font-size: 13px; margin: 0; }
+.guide-levels, .guide-flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 18px 8px; background: #f3eafa; border-radius: 12px; }
+.guide-levels > div { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 5px; }
+.guide-levels > div > span { display: grid; place-items: center; width: 30px; height: 30px; background: #e2d0ee; border: 2px solid #fff; border-radius: 50%; color: #705780; font-weight: 700; }
+.guide-levels strong { font-size: 12px; }
+.guide-levels small { font-size: 12px; color: #8b7397; }
+.guide-house-visual, .guide-weather-visual { display: flex; justify-content: center; align-items: center; gap: 25px; min-height: 110px; padding: 14px; border-radius: 12px; background: #f5eee6; }
+.guide-house-visual > div:last-child, .guide-weather-visual > div { display: grid; gap: 6px; }
+.guide-house-visual strong, .guide-weather-visual strong { font-size: 15px; }
+.guide-house-visual span, .guide-weather-visual div > span { font-size: 14px; color: #806576; }
+.guide-house-visual small, .guide-weather-visual small { font-size: 12px; color: #8d7784; }
+.guide-house { width: 68px; height: 62px; background: #e4b6c7; position: relative; margin-top: 20px; box-shadow: 8px 5px #c6a7be; flex-shrink: 0; }
+.guide-house i { position: absolute; top: -28px; left: -7px; border-left: 41px solid transparent; border-right: 41px solid transparent; border-bottom: 28px solid #a38ab0; }
+.guide-house span { position: absolute; left: 12px; top: 14px; width: 16px; height: 16px; background: #fff0bf; border: 3px solid #fff2ed; }
+.guide-house b { position: absolute; right: 9px; bottom: 0; width: 19px; height: 31px; background: #a4819b; }
+.guide-time-visual { display: flex; justify-content: space-around; border-radius: 12px; padding: 18px; background: linear-gradient(90deg, #f7e1df, #fff2d1, #eedbee, #dcd7ee); }
+.guide-time-visual > div { display: grid; justify-items: center; gap: 5px; }
+.guide-time-visual span { font-size: 23px; color: #826381; }
+.guide-time-visual strong { font-size: 13px; }
+.guide-flow > div { display: grid; gap: 7px; position: relative; text-align: center; }
+.guide-flow small { font: 12px var(--mono); color: #9275a0; }
+.guide-flow strong { font-size: 13px; padding: 0 4px; }
+.guide-flow span { position: absolute; right: -9px; top: 13px; color: #a585b3; }
+.guide-weather-visual { background: #eaf0f4; }
+.guide-weather-visual > span { font-size: 65px; line-height: 1; color: #9cb3c8; }
+@media (max-width: 600px) {
+  .game-tutorial { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); border-radius: 16px; }
+  .tutorial-header { padding: 18px; }
+  .tutorial-header .section-label { font-size: 10px; letter-spacing: 1px; }
+  .tutorial-header h2 { font-size: 24px; }
+  .tutorial-body { display: flex; flex-direction: column; }
+  .tutorial-chapters { flex-direction: row; padding: 10px 14px; overflow-x: auto; overflow-y: hidden; border-right: 0; border-bottom: 1px solid #eaddf0; flex-shrink: 0; }
+  .tutorial-chapters button { white-space: nowrap; padding: 8px 10px; font-size: 13px; }
+  .tutorial-chapters > p { display: none; }
+  .tutorial-article { padding: 18px; }
+  .tutorial-article h3 { font-size: 21px; }
+  .tutorial-footer { padding: 12px 15px 6px; gap: 5px; }
+  .tutorial-footer > div { gap: 9px; }
+  .tutorial-next { min-width: 78px; padding: 11px; font-size: 13px; }
+  .tutorial-skip { max-width: 100px; text-align: left; }
+  .tutorial-reopen { padding-left: 18px; }
+  .guide-cast .voxel-portrait { height: 70px; }
+  .guide-house-visual, .guide-weather-visual { gap: 20px; }
+}

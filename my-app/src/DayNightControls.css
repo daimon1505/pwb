@@ -1,0 +1,25 @@
+.day-night-controls { padding-bottom: 4px; }
+.time-now { display: flex; align-items: center; gap: 10px; padding: 15px 12px; border: 1px solid #e5d2c3; border-radius: 12px; background: linear-gradient(130deg, #fff3dc, #f9e9ef); }
+.time-now.night { background: linear-gradient(130deg, #ece7fc, #f3e8f4); border-color: #d6c9e6; }
+.time-now-icon { font-size: 27px; color: #8f6342; }
+.time-now.night .time-now-icon { color: #705589; }
+.time-now > div { display: grid; gap: 3px; }
+.time-now > div > span { font-size: 12px; color: #786371; }
+.time-now strong { font: 600 24px var(--heading); letter-spacing: -.6px; color: #4f3d52; white-space: nowrap; }
+.time-now small { font-size: 13px; }
+.time-running-state { margin-left: auto; align-self: start; border-radius: 20px; background: #ffffffb0; padding: 3px 7px; font-size: 12px; white-space: nowrap; }
+.time-phase-path { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; list-style: none; padding: 0; margin: 12px 0; font-size: 13px; text-align: center; color: #776c80; }
+.time-phase-path li { padding: 6px 2px; border-bottom: 3px solid #e8dfed; }
+.time-phase-path li[aria-current] { color: #60456f; border-color: #9878b0; font-weight: 700; background: #f2eaf7; border-radius: 6px 6px 0 0; }
+.time-neighbors, .time-hint, .time-season-note { font-size: 13px; line-height: 1.6; color: #776879; margin: 10px 0; }
+.time-neighbors strong { color: #594660; }
+.time-simple-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.time-simple-actions button, .time-skip-actions button { border: 1px solid #d5bfd9; background: #fff9fd; color: #62466c; border-radius: 8px; font: 600 13px var(--sans); padding: 10px 6px; cursor: pointer; }
+.time-simple-actions button:first-child { grid-column: 1 / -1; background: #ede2f4; }
+.time-simple-actions button:hover, .time-skip-actions button:hover { background: #e7d8ee; }
+.time-advanced { border-top: 1px solid #e5dbe8; padding-top: 10px; margin-top: 14px; font-size: 14px; }
+.time-advanced summary { cursor: pointer; color: #6d5577; }
+.time-advanced .select-control { display: block; margin-top: 12px; font-size: 13px; }
+.time-advanced select { margin-top: 5px; }
+.time-skip-actions { display: flex; gap: 6px; }
+.time-season-note { border-top: 1px solid #e5dbe8; padding-top: 12px; margin-bottom: 0; }

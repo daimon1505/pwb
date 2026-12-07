@@ -4,7 +4,7 @@ import { plantCount, simulationAvailable, simulationSeasons } from './weatherSim
 function Slider({ label, value, min = 0, max = 1, step = .05, unit = '%', onChange }) {
   return <label className="control"><span>{label}<b>{unit === '%' ? Math.round(value * 100) : value}{unit}</b></span><input type="range" min={min} max={max} step={step} value={value} onChange={(event) => onChange(Number(event.target.value))} /></label>
 }
-export default function WeatherControls({ settings, update, reset, simulation, season }) {
+export default function WeatherControls({ settings, update, reset, simulation, season, automatic, onAutomatic }) {
   const slider = (key, label, extra = {}) => <Slider label={label} value={settings[key]} onChange={(value) => update(key, value)} {...extra} />
   const section = (key, title, children) => {
     const available = simulationAvailable(key, season)
@@ -18,8 +18,10 @@ export default function WeatherControls({ settings, update, reset, simulation, s
       </fieldset>
     </ControlSection>
   }
-  return <ControlSection title="Simulators">
-    <p className="weather-help">Each simulation has its own clock, play/pause, and reset. Rain runs in spring, summer, and autumn. Plants grow in spring and summer. Snow and fog are winter-only. Wind is available all year.</p>
+  return <ControlSection id="guide-weather" title="Weather & nature" value={automatic ? 'Automatic' : 'Manual'} defaultExpanded={false}>
+    <label className="toggle-control"><input type="checkbox" checked={automatic} onChange={(event) => onAutomatic(event.target.checked)} /> Generate daily weather <b>{automatic ? 'On' : 'Off'}</b></label>
+    <p className="weather-help">Each game day has a season-aware forecast. Rain or snow can inspire a later visit. Adjusting a control switches to manual weather; turn automatic back on to resume daily forecasts. Weather does not directly change relationship scores.</p>
+    <p className="weather-help">Rain runs outside winter; plants grow in spring and summer; snow and fog are winter-only. Wind works all year.</p>
     {section('rain', 'Rain', <>
       {slider('rainfall', 'Rain intensity')}
       <p className="weather-help">Water slowly spreads across street tiles. Coverage measures the fraction of the street covered by puddles. Set rain to zero while playing to let them dry.</p>

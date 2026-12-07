@@ -1,0 +1,45 @@
+.home-activities { flex: none; padding: 14px 16px 10px; margin: 0 0 12px; color: #f9f2fc; border: 1px solid #71618c; border-radius: 14px; background: linear-gradient(120deg,#332b48,#50405a 65%,#5c485c); box-shadow: 0 10px 24px #43344c20; }
+.home-activities-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+.home-activities-heading span { color:#e7bfde; font-size:12px; font-weight:700; letter-spacing:1.2px; }
+.home-activities-heading h2 { margin:3px 0 0; font:600 18px var(--heading); color:#fff8ff; }
+.home-activities button { font:inherit; cursor:pointer; }
+.home-lamp { flex:none; border:1px solid #dbb6d166; border-radius:8px; padding:8px 10px; color:#fff0da; background:#ffffff12; font-size:13px !important; }
+.home-lamp b { margin-left:4px; color:#f4d397; }
+.home-activities-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; gap:8px; }
+.home-card { min-width:0; border:1px solid #ffffff25; border-radius:10px; background:#ffffff10; }
+.home-card > summary, .home-rest > div { display:flex; align-items:center; gap:9px; min-height:49px; padding:9px 10px; box-sizing:border-box; cursor:pointer; list-style:none; }
+.home-card > summary::-webkit-details-marker { display:none; }
+.home-card > summary > span:first-child, .home-rest > div > span:first-child { font-size:19px; color:#f2cade; }
+.home-card strong, .home-card small { display:block; }
+.home-card strong { font-size:14px; }
+.home-card small { margin-top:3px; color:#e7dce8; font-size:12px; line-height:1.3; }
+.home-card-content { margin:0; padding:0 10px 10px; color:#f4eaf4; font-size:13px; line-height:1.45; }
+.home-card-content p { margin:0 0 8px; }
+.home-memory { padding:6px 0; border-top:1px solid #ffffff22; }
+.home-memory summary { cursor:pointer; color:#f7d6e9; font-weight:700; }
+.home-memory p { margin:5px 0; }
+.home-memory div { margin:8px 0; }
+.home-memory .home-pin { margin-top:5px; padding:4px 6px; border:1px solid #f4d4e955; border-radius:5px; color:#fff1fa; background:#ffffff12; font-size:12px; }
+.home-memory .home-pin[aria-pressed="true"] { color:#39233c; background:#f2d3e8; }
+.home-plan-options { display:flex; gap:5px; flex-wrap:wrap; }
+.home-plan-options button, .home-rest > button { border:1px solid #f4d4e966; border-radius:7px; padding:6px 8px; color:#fff; background:#ffffff18; font-size:13px; }
+.home-plan-options button[aria-pressed='true'] { color:#442c47; background:#f8d5e9; }
+.home-plan-feedback { margin:8px 0 0 !important; color:#ffe2f1; }
+.home-plan-feedback button, .home-activities-foot button { padding:0; border:0; color:#ffdfed; background:none; text-decoration:underline; font-size:inherit; }
+.home-rest { display:flex; align-items:center; justify-content:space-between; padding-right:9px; }
+.home-rest > div { cursor:default; }
+.home-rest > button { background:#e9cce4; color:#3c2b46; font-weight:700; }
+.home-rest > button:disabled { opacity:.5; cursor:not-allowed; }
+.home-activities-foot { margin:8px 0 0; color:#ddd0df; font-size:12px; }
+.home-activities-foot button { margin-left:4px; }
+.home-phone { display:flex; align-items:center; justify-content:space-between; padding-right:9px; }
+.home-phone > div { display:flex; align-items:center; gap:9px; min-height:49px; padding:9px 10px; box-sizing:border-box; }
+.home-phone > div > span:first-child { font-size:19px; color:#f2cade; }
+.home-phone > button, .home-card-content > button { border:1px solid #f4d4e966; border-radius:7px; padding:6px 8px; color:#3c2b46; background:#e9cce4; font-size:13px; font-weight:700; }
+.home-wardrobe { display:flex; gap:9px; padding:0 10px 10px; font-size:13px; line-height:1.4; }
+.home-wardrobe .voxel-portrait { flex:0 0 58px; width:58px; height:76px; }
+.home-wardrobe p { margin:0 0 7px; color:#f4eaf4; }
+.wardrobe-colors { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px; }
+.wardrobe-colors button { display:flex; align-items:center; gap:4px; padding:4px 6px; border:1px solid #ffffff55; border-radius:6px; background:#ffffff16; color:#fff; font-size:12px; }
+.wardrobe-colors button[aria-pressed='true'] { border-color:#fff; background:#ffffff35; }
+.wardrobe-colors button span { width:10px; height:10px; border:1px solid #fff8; border-radius:50%; background:var(--outfit-color); }

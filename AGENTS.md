@@ -1,5 +1,13 @@
 # PWB project guidance
 
+## State A snapshot
+
+The user named the local pre-autonomy project snapshot **State A**. Its archive is `.snapshots/state-a.tar.gz` (SHA-256 `9383725808ec851a1506dcc97e78104ac8f50f9f02ca3f5fa2d2b1a511017826`). It contains the working files, including uncommitted work, as they were before this autonomy update; it excludes `.git`, `.snapshots`, dependencies, build outputs, and OS metadata. It may contain local environment configuration, so keep it private and ignored by Git. If the user later asks to “go back to State A”, verify the archive first and restore the project files from it, accounting for files added since the snapshot while preserving `.git` and the snapshot itself. Restoring will replace later work; preserve that work first as appropriate. Re-add `.snapshots/` to `.gitignore` and reinstate this State A guidance after restoration so the archive stays private and discoverable. Do not restore unless requested.
+
+## Preview and testing scope
+
+This project does not require phone or mobile layout checks. Verify interface changes on desktop; only run phone checks if the user explicitly requests them. This project preference takes precedence over broader responsive-testing guidance in skills.
+
 ## Character conversations
 
 Before writing, generating, reviewing, or changing neighborhood dialogue, objectives, response options, conversation prompts, or encounter progression:

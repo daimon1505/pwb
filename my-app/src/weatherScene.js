@@ -75,7 +75,7 @@ export function createWeatherScene(scene, room = false) {
       const wind = state.windTime > 0 ? settings.windStrength : 0
       const angle = settings.direction*Math.PI/180
       const wx = Math.cos(angle)*wind*2, wz = Math.sin(angle)*wind*2
-      rain.visible = simulationAvailable('rain', season.id) && state.rainTime > 0; snow.visible = season.id === 'winter' && state.snowTime > 0; leaves.visible = state.windTime > 0
+      rain.visible = simulationAvailable('rain', season.id) && state.rainTime > 0 && (!settings.automatic || settings.rain); snow.visible = season.id === 'winter' && state.snowTime > 0 && (!settings.automatic || settings.snow); leaves.visible = state.windTime > 0 && (!settings.automatic || settings.wind)
       const rainCount = Math.round((room?110:650)*settings.rainfall)
       rain.geometry.setDrawRange(0,rainCount*2)
       animateParticles(rain,rainCount,state.rainTime,room?1.4:7,state.rainVelocityX ?? 0,state.rainVelocityZ ?? 0,true,state.rainDriftX ?? 0,state.rainDriftZ ?? 0)
@@ -92,9 +92,9 @@ export function createWeatherScene(scene, room = false) {
         flower.visible=state.growth>.45 && season.id!=='winter'
         plant.children.slice(1,5).forEach((leaf) => leaf.material.color.set(season.leaves))
       })
-      if(mist) {mist.visible=season.id==='winter' && state.mist>.01; mist.material.opacity=state.mist*.65}
+      if(mist) {mist.visible=season.id==='winter' && state.mist>.01 && (!settings.automatic || settings.fog); mist.material.opacity=state.mist*.65}
       fog.color.set(season.sky); fog.density=state.mist*.025
-      return !room && season.id==='winter' && state.mist>.01 ? fog : null
+      return !room && season.id==='winter' && state.mist>.01 && (!settings.automatic || settings.fog) ? fog : null
     },
     dispose() {scene.remove(group); resources.forEach((resource) => resource.dispose())},
   }

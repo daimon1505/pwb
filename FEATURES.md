@@ -1,4 +1,4 @@
-# The season you call home
+# Your Pixel World
 
 **Start here: [World Rules — illustrated guide](my-app/WORLD_RULES.md)** · Places, controls, seasons, and simulation behavior.
 

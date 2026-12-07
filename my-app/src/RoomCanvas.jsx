@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls'
 import { getSolarState } from './solarCycle'
 
-export default function RoomCanvas({ player, season, dayPhase, shaderMode, weather, simulation, renderResolution }) {
+export default function RoomCanvas({ player, season, dayPhase, shaderMode, weather, simulation, renderResolution, lampOn = true }) {
   const qualityRef = useRef(null)
   const mountRef = useRef(null)
   const shadersRef = useRef(null)
@@ -26,15 +26,15 @@ export default function RoomCanvas({ player, season, dayPhase, shaderMode, weath
     const scene = new THREE.Scene()
     scene.background = new THREE.Color('#242331')
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100)
-    camera.position.set(9, 7.5, 11)
+    camera.position.set(3.8, 3.1, 6.1)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = THREE.PCFSoftShadowMap
     renderer.outputColorSpace = THREE.SRGBColorSpace
     mount.appendChild(renderer.domElement)
     const controls = new OrbitControls(camera, renderer.domElement)
-    controls.target.set(0, 1.1, 0)
-    controls.minDistance = 8
+    controls.target.set(.7, 1.05, 1.1)
+    controls.minDistance = 3.8
     controls.maxDistance = 19
     controls.minAzimuthAngle = 0.12
     controls.maxAzimuthAngle = 1.35
@@ -149,7 +149,7 @@ export default function RoomCanvas({ player, season, dayPhase, shaderMode, weath
     sunlight.shadow.normalBias = .04
     const hemisphere = new THREE.HemisphereLight('#f5e8f2', '#9b8292', 2)
     scene.add(sunlight, hemisphere)
-    const playerScene = createPlayerScene(scene, { position: [.7, .02, 1.1], scale: .85 })
+    const playerScene = createPlayerScene(scene, { position: [.7, .02, 1.1], scale: .85, labelScale: [1.4, .3, 1] })
     sceneRef.current = { playerScene, scene, sky, ground, foliage, quilt, throwBlanket, seasonal, sunlight, hemisphere, lamp, shade, rug }
     const shaders = createWorldShaders(renderer, scene, camera, 'room')
     shadersRef.current = shaders
@@ -201,11 +201,11 @@ export default function RoomCanvas({ player, season, dayPhase, shaderMode, weath
     room.sunlight.intensity = season.intensity * daylight
     room.sunlight.position.set(solar.direction.x * 8, solar.direction.y * 8, solar.direction.z * 8)
     room.hemisphere.intensity = .3 + daylight * 1.7
-    const lampStrength = (1 - daylight) * 3.5 + (season.id === 'winter' ? .6 : 0)
+    const lampStrength = lampOn ? (1 - daylight) * 3.5 + (season.id === 'winter' ? .6 : 0) : 0
     room.lamp.intensity = lampStrength
     room.shade.material.emissive.setScalar(0)
     room.shade.material.emissive.set(lampStrength > 1 ? '#ad7132' : '#000000')
-  }, [season, dayPhase])
+  }, [season, dayPhase, lampOn])
 
   useEffect(() => { sceneRef.current?.playerScene.setPlayer(player) }, [player])
 

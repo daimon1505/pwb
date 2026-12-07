@@ -1,5 +1,7 @@
 # STYLE GUIDE — Pastel / Girly UI (inspired by TouchDesigner & Max MSP)
 
+This file records the original design direction and proposed ideas. The current palette, typography, and implemented visual procedures are documented in the [README](README.md#visual-design-rules-and-procedures); earlier suggestions below are not all implemented.
+
 Purpose
 - Define the visual language for the app: pastel, soft, tactile, and slightly experimental — borrowing layout and modular thinking from TouchDesigner and Max/MSP patching environments.
 
@@ -26,10 +28,7 @@ Usage notes
 - Accent colors: use 1–2 accents for primary actions; alternate accents for secondary/experimental controls.
 
 Typography
-- Primary UI font: system stack for performance; for headings consider a rounded display (e.g., Poppins) for a girly, soft feel.
-- Suggested stack:
-  - Heading: `Poppins, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` (700)
-  - Body: `Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` (400/500)
+- Current headings, dialogue, and interface text use an Avenir-style sans-serif stack, with locally available fallbacks for readability without a font download.
 - Sizes (desktop): H1 20–28px, H2 18px, Body 14–16px, Small 12px.
 
 Components & Tokens

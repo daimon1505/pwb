@@ -120,12 +120,12 @@ test('Theo discusses the chosen story; different readings and boundaries have di
   assert.match(crow.encounter.transcript[2].text, /crow.*socks/)
   assert.notEqual(comfort.encounter.transcript[4].text, pressure.encounter.transcript[4].text)
   assert.match(pressure.encounter.transcript[4].text, /hadn’t considered/)
-  assert.match(light.encounter.transcript[6].text, /quiet page/)
+  assert.match(light.encounter.transcript[6].text, /opens the door/)
   assert.ok(comfort.encounter.transcript.filter((item) => item.role === 'character').every((item) => !item.text.endsWith('?')))
   assert.equal(relationshipFor(comfort, 'theo').trust, 2)
   assert.equal(relationshipFor(pressure, 'theo').trust, 2, 'Respectful disagreement also builds trust')
   assert.equal(relationshipFor(light, 'theo').trust, 1)
-  assert.equal(relationshipFor(light, 'theo').comfort, 1, 'Keeping things light is respected')
+  assert.equal(relationshipFor(light, 'theo').comfort, 1, 'Choosing a hopeful ending earns comfort')
   assert.equal(relationshipFor(light, 'theo').friendship, 10)
   assert.match(relationshipFor(pressure, 'theo').memory, /pressure her to forgive/)
   assert.ok(!relationshipFor(pressure, 'theo').memory.includes('found the welcome comforting'))
@@ -158,4 +158,53 @@ test('choices from another story branch cannot be spliced into a visit', async (
   const body = bodyFor(choose(state))
   body.transcript.at(-1).text = other
   assert.throws(() => validateRequest(body), { code: 'invalid_request' })
+})
+
+test('first visits remember the character’s actual reactions after the conversation concludes', async () => {
+  for (const id of ['jane', 'theo', 'mina']) {
+    let state = await receive(start(id))
+    for (let i = 0; i < 3; i++) state = await receive(choose(state))
+    const replies = [state.encounter.transcript[2].text, state.encounter.transcript[4].text]
+    assert.equal(relationshipFor(state, id).memory, '', 'Unfinished scenes do not commit memory')
+    state = await receive(choose(state))
+    for (const reply of replies) assert.ok(relationshipFor(state, id).memory.includes(reply))
+  }
+})
+
+test('Theo’s story choices identify both stories in the opening, including with AI wording', async () => {
+  const state = start('theo')
+  const input = validateRequest(bodyFor(state))
+  const expected = goalFor(getCharacter('theo'))
+  assert.match(expected.opening, /gentle one about an argument/)
+  assert.match(expected.opening, /funny one about a crow/)
+  assert.match(expected.choices[0].text, /gentle.*argument/)
+  assert.match(expected.choices[1].text, /funny.*crow/)
+  const provider = async () => Response.json({ status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify({
+    line: 'I brought two books.', suggestions: [], memory: 'Theo met River at the library.', acceptsDate: false,
+  }) }] }] })
+  const generated = await generateDialogue(input, { apiKey: 'test', fetchImpl: provider })
+  assert.equal(generated.line, expected.opening)
+  assert.deepEqual(generated.suggestions, expected.choices.map((choice) => choice.text))
+})
+
+
+test('scene-specific closing choices produce different replies and record the actual intention', async () => {
+  for (const id of ['jane', 'theo', 'mina']) {
+    const endings = []
+    for (const closingIndex of [0, 1]) {
+      let state = await receive(start(id))
+      for (let i = 0; i < 3; i++) state = await receive(choose(state))
+      const closing = state.encounter.suggestions[closingIndex]
+      assert.doesNotMatch(closing, /spending this time|keep this one light/i)
+      state = await receive(choose(state, closingIndex))
+      const bond = relationshipFor(state, id)
+      assert.ok(bond.memory.includes(closing), 'The actual closing choice is remembered')
+      assert.ok(bond.memory.includes(state.encounter.transcript.at(-1).text), 'The actual response is remembered')
+      endings.push({ closing, reply: state.encounter.transcript.at(-1).text, trust: bond.trust, comfort: bond.comfort })
+    }
+    assert.notEqual(endings[0].closing, endings[1].closing)
+    assert.notEqual(endings[0].reply, endings[1].reply)
+    assert.equal(endings[0].trust, endings[1].trust, 'Closing alone does not change trust')
+    assert.equal(endings[0].comfort, endings[1].comfort, 'Closing alone does not change comfort')
+  }
 })

@@ -1,0 +1,11 @@
+.neighbor-life { padding: 12px; margin: 0 0 16px; border: 1px solid #e4d6e8; border-radius: 13px; background: #faf6fc; color: #62536b; }
+.neighbor-life-heading { display: flex; gap: 8px; align-items: center; }
+.neighbor-life-heading > span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: #ebdff1; color: #916e9d; }
+.neighbor-life-heading strong, .neighbor-life-heading small { display: block; }
+.neighbor-life-heading strong { font-size: 13px; }
+.neighbor-life-heading small { color: #8b7b90; font-size: 12px; margin-top: 2px; }
+.roleplay-panel .neighbor-life p { margin: 8px 0; font-size: 12px; line-height: 1.5; }
+.neighbor-life summary { cursor: pointer; color: #745887; font-size: 12px; font-weight: 700; padding: 5px 0; }
+.neighbor-life-agent { margin-top: 8px; padding: 9px; border: 1px solid #eee3ef; border-radius: 8px; background: #fff; }
+.neighbor-life-agent strong { font-size: 12px; color: #674f75; }
+.neighbor-life-agent p:last-child { margin-bottom: 0; }

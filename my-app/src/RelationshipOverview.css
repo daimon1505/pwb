@@ -1,0 +1,16 @@
+.relationship-overview { margin:10px 0 0; padding:10px 12px; border:1px solid #e8d8e5; border-radius:13px; background:#fffafce8; box-shadow:0 5px 15px #8057760a; }
+.relationship-overview-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:7px; }
+.relationship-overview-heading > span { color:#a06791; font-size:11px; font-weight:700; letter-spacing:1.4px; }
+.relationship-overview-heading > small { color:#89788b; font-size:12px; }
+.relationship-overview-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.relationship-overview-person { display:flex; align-items:center; gap:9px; min-width:0; padding:4px 6px; border:1px solid transparent; border-radius:10px; background:transparent; color:#544354; text-align:left; font:inherit; cursor:pointer; }
+.relationship-overview-person:hover { background:#f8eef5; border-color:#ecd9e8; }
+.relationship-overview-person:focus-visible { outline:3px solid #87577d; outline-offset:2px; }
+.relationship-ring { position:relative; flex:0 0 43px; width:43px; height:43px; padding:3px; box-sizing:border-box; border-radius:50%; background:conic-gradient(var(--relationship-color) var(--relationship-progress),#e9dfe9 0); }
+.relationship-ring-portrait { display:block; width:100%; height:100%; overflow:hidden; box-sizing:border-box; border:2px solid #fff; border-radius:50%; }
+.relationship-ring-portrait svg { display:block; width:100%; height:100%; }
+.relationship-ring-level { position:absolute; bottom:-3px; right:-3px; display:grid; place-items:center; width:17px; height:17px; border:2px solid #fff; border-radius:50%; background:#79597e; color:#fff; font-size:11px; font-weight:700; }
+.relationship-overview-copy { min-width:0; display:grid; gap:2px; }
+.relationship-overview-copy strong { font-size:14px; line-height:1.2; }
+.relationship-overview-copy > span { color:#775c78; font-size:12px; line-height:1.25; }
+.relationship-overview-copy small { color:#877888; font-size:11px; line-height:1.3; }

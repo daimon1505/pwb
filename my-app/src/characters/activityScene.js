@@ -17,7 +17,7 @@ export function createActivityScene(scene, character) {
     const canvas = document.createElement('canvas'); canvas.width = 768; canvas.height = 180
     const context = canvas.getContext('2d')
     context.fillStyle = background; context.fillRect(0, 0, 768, 180)
-    context.fillStyle = '#674d55'; context.font = '600 44px system-ui'; context.textAlign = 'center'; context.textBaseline = 'middle'
+    context.fillStyle = '#674d55'; context.font = '600 44px "Avenir Next", "Trebuchet MS", sans-serif'; context.textAlign = 'center'; context.textBaseline = 'middle'
     context.fillText(text, 384, 90, 720)
     const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; textures.push(texture)
     const material = new THREE.MeshBasicMaterial({ map: texture }); materials.set(`sign-${text}`, material)

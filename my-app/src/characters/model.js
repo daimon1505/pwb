@@ -90,8 +90,8 @@ export function createNameLabel(text, { player = false } = {}) {
   const context = canvas.getContext('2d')
   context.fillStyle = player ? '#765783' : '#fff8fc'; context.fillRect(0, 0, 512, 112)
   let size = 42
-  context.font = `600 ${size}px system-ui`
-  while (context.measureText(text).width > 470 && size > 16) context.font = `600 ${--size}px system-ui`
+  context.font = `600 ${size}px "Avenir Next", "Trebuchet MS", sans-serif`
+  while (context.measureText(text).width > 470 && size > 16) context.font = `600 ${--size}px "Avenir Next", "Trebuchet MS", sans-serif`
   context.fillStyle = player ? '#ffffff' : '#66435e'
   context.textAlign = 'center'; context.textBaseline = 'middle'; context.fillText(text, 256, 56)
   const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace

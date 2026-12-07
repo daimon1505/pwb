@@ -3,6 +3,7 @@
 .obsidian/
 .claude/
 .agents/
+.snapshots/
 
 # Dependencies and generated builds
 node_modules/

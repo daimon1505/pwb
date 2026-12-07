@@ -1,20 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import EncounterCanvas from './EncounterCanvas'
 import CharacterPortrait from './CharacterPortrait'
+import { RelationshipChanges } from './RelationshipJourney'
 import { getCharacter } from './characters/roster.js'
-import { friendshipLabel, relationshipFor, requestIdFor } from './characters/relationships.js'
+import { friendshipLabel, friendshipProgress, relationshipFor, requestIdFor, threadsFor } from './characters/relationships.js'
+import { MessageHistory } from './PhoneInbox.jsx'
 import { CONTEXT_LINES, MAX_CONVERSATION_LINES, validDialogue } from './characters/dialogueContract.js'
 import { goalChoices, goalDecisions, goalFor } from './characters/conversationGoals.js'
 import './StoryFrame.css'
+import './Phone.css'
 
-export default function StoryFrame({ state, dispatch, onLeave }) {
+export default function StoryFrame({ state, dispatch, onLeave, onSound }) {
   const encounter = state.encounter
   const character = getCharacter(encounter.characterId)
   const relationship = relationshipFor(state, character.id)
-  const goal = goalFor(character)
+  const goal = goalFor(character, encounter.storyBond)
   const [showHistory, setShowHistory] = useState(false)
   const [showPlayerLine, setShowPlayerLine] = useState(false)
   const lineRef = useRef(null)
+  const threadRef = useRef(null)
   const latest = encounter.transcript.at(-1)
   const needsContinue = showPlayerLine && encounter.status === 'ready'
   const complete = encounter.finished && !showPlayerLine
@@ -24,11 +28,11 @@ export default function StoryFrame({ state, dispatch, onLeave }) {
   const ready = encounter.status === 'ready' && !encounter.finished && !showPlayerLine
   const visibleTranscript = needsContinue ? encounter.transcript.slice(0, -1) : encounter.transcript
   const visibleSteps = Math.min(goal.steps.length, Math.max(0, visibleTranscript.filter((item) => item.role === 'character').length - 1))
-  const choices = goalChoices(character, encounter.replies, relationship, goalDecisions(character, encounter.transcript))
+  const choices = goalChoices(character, encounter.replies, encounter.storyBond, goalDecisions(character, encounter.transcript, encounter.storyBond))
   const requestId = requestIdFor(encounter)
   const attempt = encounter.attempt
   const body = JSON.stringify({ requestId, characterId: character.id, playerName: state.player.name,
-    intent: encounter.intent, context: { day: encounter.day, season: encounter.season, timeOfDay: encounter.timeOfDay },
+    channel: encounter.channel ?? 'visit', intent: encounter.intent, context: { day: encounter.day, season: encounter.season, timeOfDay: encounter.timeOfDay, weather: encounter.weather },
     relationship, transcript: encounter.transcript.slice(-CONTEXT_LINES).map(({ role, text }) => ({ role, text })) })
 
   useEffect(() => {
@@ -56,10 +60,25 @@ export default function StoryFrame({ state, dispatch, onLeave }) {
   }, [body, loading, requestId, attempt, dispatch])
 
   useEffect(() => { if (line?.role === 'character') lineRef.current?.focus({ preventScroll: true }) }, [line])
+  useEffect(() => { if (encounter.channel === 'text' && threadRef.current) threadRef.current.scrollTop = threadRef.current.scrollHeight }, [encounter.channel, visibleTranscript.length, needsContinue])
   function reply(text) {
+    onSound('choice')
     dispatch({ type: 'reply', text })
     setShowPlayerLine(true)
   }
+
+  if (encounter.channel === 'text') return <section className="phone-shell" aria-label={`Messages with ${character.name}`}>
+    <div className="phone-hardware"><div className="phone-island" aria-hidden="true" />
+      <header className="phone-header"><div><span>MESSAGES · {encounter.mode === 'offline' ? 'OFFLINE DEMO' : 'YOUR PHONE'}</span><h2>{character.name}</h2><p>{goal.title} · {visibleTranscript.length}/{MAX_CONVERSATION_LINES} messages</p></div><button type="button" aria-label="Close conversation" onClick={onLeave}>×</button></header>
+      <div ref={threadRef} className="phone-thread" aria-label="Message conversation" aria-live="polite"><MessageHistory threads={threadsFor(state, character.id).filter((thread) => thread.id !== encounter.id)} /><p className="phone-date">Day {encounter.day + 1} · Tonight</p>{visibleTranscript.map((item, index) => <div className={`phone-bubble${item.role === 'player' ? ' is-player' : ''}`} key={index}><small>{item.speaker}</small><p>{item.text}</p></div>)}{loading && <p className="phone-status">{character.name} is typing…</p>}</div>
+      <div className="phone-actions">
+        {encounter.status === 'error' && <><p role="alert">{encounter.error}</p><button type="button" onClick={() => dispatch({ type: 'retry' })}>Try again</button></>}
+        {needsContinue && <button type="button" onClick={() => { onSound(encounter.finished ? 'complete' : 'navigate'); setShowPlayerLine(false) }}>Continue →</button>}
+        {ready && <><p>{visibleSteps < goal.steps.length ? goal.steps[visibleSteps].label : 'Finish your conversation'}</p>{encounter.suggestions.map((text) => <button type="button" key={text} onClick={() => reply(text)}>{text}</button>)}</>}
+        {complete && <div className="phone-result"><p>{encounter.relationshipNote}</p><p>{encounter.earned ? `+${relationship.lastVisit.changes.friendship} friendship XP · Trust ${relationship.lastVisit.changes.trust >= 0 ? '+' : ''}${relationship.lastVisit.changes.trust} · Comfort +${relationship.lastVisit.changes.comfort}` : 'Remembered · No extra points today'}</p><button type="button" onClick={onLeave}>Back to messages</button></div>}
+      </div><div className="phone-homebar" aria-hidden="true" />
+    </div>
+  </section>
 
   return <section className="story-frame" aria-label={`${character.activity.title} story scene`}>
     <div className="story-visual">
@@ -80,8 +99,8 @@ export default function StoryFrame({ state, dispatch, onLeave }) {
         {line && <p className="story-line" ref={lineRef} tabIndex={-1} aria-live="polite" aria-atomic="true">{line.text}</p>}
         {loading && <p className="story-thinking" role="status">{character.name} is thinking<span aria-hidden="true">…</span></p>}
         {encounter.status === 'error' && <div className="story-connection"><p role="alert">{encounter.error}</p><button type="button" onClick={() => dispatch({ type: 'retry' })}>Try again</button></div>}
-        {needsContinue && <div className="story-actions"><button className="story-continue" type="button" onClick={() => setShowPlayerLine(false)}>Continue →</button></div>}
-        {complete && <div className="story-ending"><p className="story-outcome">{encounter.relationshipNote}</p><p>{encounter.outcome}</p><p role="status">{encounter.earned ? 'A shared visit remembered' : 'Another memory together'} · {friendshipLabel(relationship.friendship)}{relationship.romantic ? ' · ♡ Mutual interest' : ''}</p></div>}
+        {needsContinue && <div className="story-actions"><button className="story-continue" type="button" onClick={() => { onSound(encounter.finished ? 'complete' : 'navigate'); setShowPlayerLine(false) }}>Continue →</button></div>}
+        {complete && <div className="story-ending"><p className="story-outcome">{encounter.relationshipNote}</p><RelationshipChanges visit={relationship.lastVisit} /><p>{encounter.outcome}</p><p role="status">{encounter.earned ? 'A shared visit remembered' : 'Another memory today · No extra points'} · Level {friendshipProgress(relationship.friendship).level} · {friendshipLabel(relationship.friendship)}{relationship.romantic ? ' · ♡ Mutual interest' : ''}</p></div>}
         {ready && <>
           <div className="story-choices" aria-label="Choose your response">{encounter.suggestions.map((text, index) => <button type="button" key={index} onClick={() => reply(text)}>{choices[index]?.intent === 'romance' ? '♡ ' : ''}{text}</button>)}</div>
         </>}

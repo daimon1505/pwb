@@ -1,6 +1,6 @@
 // Developer-owned seed. Change it to reroll the cast; override fields in roster.js.
 export const CAST_SEED = 'neighborhood-2026-11-04-v1'
-const temperaments = [
+export const temperaments = [
   { traits: ['warm', 'curious', 'a little impulsive'], voice: 'Enthusiastic but not gushy; asks specific questions and sometimes changes their mind aloud.', flaw: 'Says yes to too many plans and struggles to slow down.' },
   { traits: ['observant', 'reserved', 'quietly playful'], voice: 'Short, thoughtful sentences with occasional dry humor; opens up gradually.', flaw: 'Overthinks small decisions and hides nervousness behind jokes.' },
   { traits: ['imaginative', 'gentle', 'stubborn about small things'], voice: 'Notices sensory details; uses occasional unusual comparisons without becoming poetic every turn.', flaw: 'Finds it hard to abandon an idea even when it is not working.' },

@@ -1,62 +1,67 @@
 // Developer-owned scene beats and choices. AI supplies wording within this arc;
 // the offline preview uses these short lines without pretending to be a model.
 const option = (id, text, value, reply, effects = {}, approach = 'open') => ({ id, text, value, reply, effects, approach })
-const light = (reply) => option('light', 'I’d rather keep this one light today.', 'preferred a light, quiet ending', reply, { comfort: 1 }, 'light')
+const light = (text, value, reply) => option('light', text, value, reply, { comfort: 1 }, 'light')
 
 export const conversationStories = {
   books: {
-    id: 'shared-reading', title: 'Find something in a story together',
+    id: 'shared-reading', title: 'Find something in a story together', exactOpening: true,
     steps: [{ label: 'Choose a story' }, { label: 'Share your reading' }, { label: 'Find an ending together' }],
-    opening: 'I found a gentle story and a funny one. I could use something quiet today.',
+    opening: 'Hi, I’m Theo. I brought two stories: a gentle one about an argument, and a funny one about a crow.',
     returning: {
-      open: 'I enjoyed comparing our readings last time. There’s a gentle story here, and a funny one with a stubborn crow.',
-      light: 'We kept our last reading light. I’ve brought a gentle story and a funny one; we can take either at your pace.',
-      strained: 'I’d like to give reading together another try. I have a gentle story and a funny one here.',
+      open: 'I enjoyed comparing our readings last time. Here’s a gentle story about an argument, and a funny one about a crow.',
+      light: 'We kept our last reading light. I have a gentle story about an argument and a funny one about a crow.',
+      strained: 'I’d like to read together again. There’s a gentle story about an argument and a funny one about a crow.',
     },
     choices: [
-      option('gentle', 'Let’s read the gentle one.', 'chose the gentle lamp story'),
-      option('funny', 'I’d like the funny one.', 'chose the funny crow story'),
+      option('gentle', 'The gentle story about the argument.', 'chose the gentle lamp story'),
+      option('funny', 'The funny story about the crow.', 'chose the funny crow story'),
     ],
     branches: {
       gentle: {
         subject: 'a fictional baker leaving a lamp on for her brother after an argument; at the end, he knocks instead of walking in',
-        intro: 'A baker leaves a lamp on for her brother, even after an argument. I like that she still makes room for him.',
+        intro: 'A baker leaves a lamp on for her brother after an argument. He sees it from the street, but doesn’t come in.',
         reactions: [
-          option('comfort', 'That feels comforting. She hasn’t given up on him.', 'found the welcome comforting',
-            'It comforts me too, though I wish he’d apologize. Keeping the lamp on shouldn’t mean pretending nothing happened.', { trust: 1 }),
+          option('comfort', 'The lamp feels hopeful. She hasn’t given up on him.', 'found the welcome comforting',
+            'I hope so too. I like the welcome, but I’m waiting for him to apologize; the light can’t do that for him.', { trust: 1 }),
           option('pressure', 'It feels like pressure to forgive before she’s ready.', 'felt the welcome might pressure her to forgive',
-            'That hesitation makes sense. I liked the hope, but hadn’t considered what waiting might cost her.', { trust: 1 }),
+            'I hadn’t considered that. I read the lamp as hope, but she shouldn’t have to forgive him before she’s ready.', { trust: 1 }),
         ],
         endings: () => [
           option('boundary', 'She can welcome him and still need an apology.', 'distinguished welcome from forgiveness',
-            'He finally knocks instead of walking in. Your reading makes that small gesture matter more to me.', { trust: 1, comfort: 1 }),
-          light('He knocks, and she opens the door. We can leave the story there and enjoy a quiet page together.'),
+            'On the last page, he knocks instead of walking in. I like that he gives her a choice about opening the door.', { trust: 1, comfort: 1 }),
+          light('I hope she opens the door.', 'hoped the baker would open the door', 'He knocks, and she opens the door. I like that the choice is hers.'),
         ],
       },
       funny: {
         subject: 'a fictional crow stealing a baker’s socks for a nest; she offers a spare scarf, and the crow returns a sock',
-        intro: 'I’m amused by this crow stealing a baker’s socks for its nest. She keeps chasing it, and neither will budge.',
+        intro: 'The crow keeps stealing a baker’s socks for its nest. She chases it off, but it returns with a smaller sock.',
         reactions: [
           option('sympathy', 'They both need something; I feel for them.', 'sympathized with both the baker and the crow',
-            'I feel for them too. Still, the baker needs her socks; I’m relieved when she offers a spare scarf instead.', { trust: 1 }),
+            'Me too. She offers it a spare scarf instead; I like that she finds a way to help without giving up her socks.', { trust: 1 }),
           option('limits', 'The crow still needs to stop stealing.', 'wanted the crow to respect the baker’s belongings',
-            'Fair. A need doesn’t erase someone else’s boundaries; her spare scarf gives the crow another way.', { trust: 1 }),
+            'Fair. She offers the crow a spare scarf instead. I like that she helps without surrendering her socks.', { trust: 1 }),
         ],
         endings: () => [
           option('kindness', 'That’s a kind way to set a boundary.', 'valued kindness with boundaries',
             'The crow leaves a sock on her doorstep. I like that tiny attempt at making things right, even if it’s still a ridiculous bird.', { trust: 1, comfort: 1 }),
-          light('The crow leaves a sock on her doorstep. I’m happy to end on that silly little peace offering.'),
+          light('I hope the crow gives a sock back.', 'hoped the crow would return a sock', 'It leaves a sock on her doorstep. Not a bad apology for a bird with a criminal record.'),
         ],
       },
     },
-    closing: 'I’m glad we read it together.',
-    goodbye: { open: 'Me too. I liked hearing your reading alongside mine; that gave this little story more room.', light: 'Thanks for the quiet company. We can let the story rest here.', strained: 'Thanks for reading with me. Let’s leave the story here for today.' },
+    finishChoices: (decisions) => decisions[0].id === 'gentle' ? [
+      { text: 'I liked hearing your take on the story.', reply: 'I liked hearing yours too. See you around the library.' },
+      { text: 'That ending will stay with me.', reply: 'Me too. I’ll remember that little lamp. See you next time.' },
+    ] : [
+      { text: 'That crow was a menace.', reply: 'A well-dressed menace, at least. See you around.' },
+      { text: 'I liked reading that with you.', reply: 'Me too. See you next time.' },
+    ],
     date: 'I’d like that. Let’s call our next reading break a date.',
   },
   ramen: {
     id: 'shared-meal', title: 'Make room for different tastes',
     steps: [{ label: 'Settle into the meal' }, { label: 'Say what sharing means' }, { label: 'Find your rhythm' }],
-    opening: 'I nearly ordered my usual for both of us. I forget that sharing a table doesn’t mean sharing a taste.',
+    opening: 'Hi, I’m Jane. I picked the spicy broth, and it’s hotter than I remembered. Fair warning before I offer you a taste.',
     returning: {
       open: 'I liked finding our own rhythm last time. I’ve left the ordering open today; my usual isn’t the only good bowl.',
       light: 'A quiet meal worked for us last time. I’ve saved a seat, and we can each find our own bowl.',
@@ -64,17 +69,17 @@ export const conversationStories = {
     },
     choices: [
       option('share', 'I’d like to try a little of yours.', 'wanted to share a taste'),
-      option('own', 'I’d rather choose my own bowl.', 'preferred a separate bowl'),
+      option('own', 'I’ll stick with my own bowl.', 'preferred a separate bowl'),
     ],
     branches: {
       share: {
-        subject: 'Jane enjoys sharing food but worries that different tastes mean a meal has gone badly',
-        intro: 'I like sharing a taste, though I sometimes turn it into a test of whether we like the same things.',
+        subject: 'Jane enjoys sharing food and wants to look out for the player when her ramen turns out spicier than expected',
+        intro: 'I love this broth, but the chili has a kick. I got excited about sharing and nearly forgot to warn you.',
         reactions: [
-          option('different', 'Different tastes can still make a good evening.', 'welcomed different tastes',
-            'That takes some pressure off. I can love the chili without needing you to love it too.', { trust: 1 }),
+          option('different', 'I’m glad you thought to warn me.', 'appreciated Jane’s warning',
+            'I like sharing things I enjoy. I’d rather you know what you’re getting into than have me decide for you.', { trust: 1 }),
           option('dismiss', 'It’s just ramen. You’re overthinking it.', 'dismissed Jane’s concern about sharing',
-            'Maybe it seems small, but sharing matters to me. I’d rather you didn’t brush that off.', { trust: -1 }, 'strained'),
+            'I was trying to look out for you. Being told I’m overthinking it stings a little.', { trust: -1 }, 'strained'),
         ],
         endings: (reaction) => reaction.id === 'dismiss' ? [
           option('repair', 'Sorry. I brushed aside something you care about.', 'acknowledged dismissing something Jane cared about',
@@ -83,76 +88,83 @@ export const conversationStories = {
             'A quiet meal is fine. I’m still a little hurt, but we can leave the argument here and eat.', { comfort: 1 }, 'strained'),
         ] : [
           option('curious', 'I like getting to know your tastes.', 'showed interest in Jane’s preferences',
-            'Then I’ll keep the chili on my side and leave you room to explore. Our bowls can be different and the company still good.', { trust: 1, comfort: 1 }),
-          light('Of course. I’ll enjoy my bowl, and we can let the steam and the quiet do the rest.'),
+            'I order the chili every time. The heat keeps surprising me, but the broth is worth it.', { trust: 1, comfort: 1 }),
+          light('Actually, I’ll leave the chili to you.', 'decided to leave the chili to Jane', 'All mine, then. I’ll try not to look too pleased about it.'),
         ],
       },
       own: {
-        subject: 'Jane learns that a separate bowl can be a preference without being rejection of her company',
-        intro: 'Of course. I caught myself taking that personally, but your bowl is yours; I’m glad you said what you wanted.',
+        subject: 'Jane enjoys sharing the table while the player chooses their own bowl',
+        intro: 'Fair enough. My bowl is hot enough that I’m keeping my water close. Yours looks like a safer bet.',
         reactions: [
-          option('thanks', 'Thanks for letting me choose.', 'appreciated room to choose',
-            'You shouldn’t have to earn that. I’m learning to offer company without deciding the whole evening.', { comfort: 1 }),
-          option('company', 'Sharing can mean sitting together, too.', 'saw sitting together as a way of sharing',
-            'I like that way of putting it. A shared table can hold two very different bowls.', { trust: 1 }),
+          option('thanks', 'Thanks for the warning.', 'appreciated Jane’s warning',
+            'Anytime. I get carried away recommending things, but you should get to enjoy your own dinner.', { comfort: 1 }),
+          option('company', 'I’m happy just sharing the table.', 'enjoyed sharing the table',
+            'Me too. Good company and two bowls means I don’t have to surrender my precious chili.', { trust: 1 }),
         ],
         endings: () => [
           option('together', 'The company matters more than matching tastes.', 'valued company over matching tastes',
-            'That feels like a good meal already. I’ll leave your bowl to you and enjoy having you across the table.', { trust: 1, comfort: 1 }),
-          light('A quiet bowl together sounds good. I’m glad we found a pace that leaves us both some room.'),
+            'Agreed. I’ll enjoy my reckless amount of chili, and you can enjoy your dinner in peace.', { trust: 1, comfort: 1 }),
+          light('I’ll enjoy my bowl while it’s hot.', 'chose to enjoy their own bowl', 'Good call. I should probably rescue mine before the noodles disappear into the broth.'),
         ],
       },
     },
-    closing: 'Thanks for sharing this meal with me.',
-    goodbye: { open: 'Thanks for making room for my tastes, too. Enjoy the rest of your bowl.', light: 'Thanks for the company. Enjoy your bowl; we can keep the rest quiet.', strained: 'Thanks for staying for the meal. I’ll take a little space now; enjoy your bowl.' },
+    finishChoices: (decisions) => decisions.at(-1).approach === 'strained' ? [
+      { text: 'I’ll give you some space. See you.', reply: 'I appreciate that. See you around.' },
+      { text: 'Let’s leave it there for today.', reply: 'All right. See you around.' },
+    ] : [
+      { text: 'I’d like to eat here with you again.', reply: 'I’d like that too. See you around!' },
+      { text: 'I’ll remember your chili warning.', reply: 'And I’ll remember to give one. See you around!' },
+    ],
     date: 'I’d like our next meal here to be a date. Thanks for asking.',
   },
   cafe: {
     id: 'shared-sketch', title: 'Find a place for an imperfect line',
     steps: [{ label: 'Notice the sketch' }, { label: 'Share your perspective' }, { label: 'Choose what to keep' }],
-    opening: 'My pencil slipped on this sketch of our table. I was aiming for neat, but that crooked line keeps catching my eye.',
+    opening: 'Hi, I’m Mina. I’m sketching this café table, but my pencil slipped. Now the edge looks like it’s sliding away.',
     returning: {
       open: 'I liked having another pair of eyes last time. This sketch has a crooked line I haven’t decided what to do with.',
       light: 'We kept our last sketch break easy. I’ve made a crooked line today; we can look without turning it into a critique.',
       strained: 'I’m giving this sketch another look. There’s a crooked line, and I’d like to find my own way through it.',
     },
     choices: [
-      option('keep', 'That crooked line gives it character.', 'noticed character in the crooked line'),
-      option('change', 'We could try a different shape.', 'suggested trying a different shape'),
+      option('keep', 'I like the crooked line.', 'noticed character in the crooked line'),
+      option('change', 'Would you rather change it?', 'asked whether Mina wanted to change the line'),
     ],
     branches: {
       keep: {
         subject: 'Mina considers keeping an accidental pencil line in a sketch of the café table',
-        intro: 'It does look a little like the table is leaning toward us. I’m fond of it, even though it wasn’t what I planned.',
+        intro: 'It looks like the table is leaning in to listen. I wanted to capture how this place feels, not make a perfect copy.',
         reactions: [
-          option('feeling', 'It feels more like this cozy table now.', 'found the crooked table cozy',
-            'That’s close to what I wanted the sketch to hold. I can let the feeling matter more than getting every edge straight.', { trust: 1 }),
-          option('balance', 'I still like a little structure around it.', 'preferred structure around the accidental line',
-            'I can see that. One steady edge might give the crooked one room without making the whole page feel unsettled.', { trust: 1 }),
+          option('feeling', 'It does feel like a cozy little table.', 'found the crooked table cozy',
+            'Yes, that’s what I was hoping for. I always notice how people linger here over their drinks.', { trust: 1 }),
+          option('balance', 'The cup could give it some balance.', 'preferred structure around the accidental line',
+            'Good eye. A steadier cup could make the crooked table look intentional instead of distracting.', { trust: 1 }),
         ],
         endings: () => [
-          option('accept', 'Keep the line; let the rest support it.', 'supported keeping the accidental line',
-            'I’ve left the crooked line and steadied the cup beside it. This feels like my sketch again, with a little of your perspective in it.', { trust: 1, comfort: 1 }),
-          light('I’ll leave the line for now and put the pencil down. We can just enjoy our drinks beside an unfinished sketch.'),
+          option('accept', 'Keep it. The tilt makes me smile.', 'enjoyed the crooked line',
+            'I’ll keep the tilt for now. I like that you saw something in it before I did.', { trust: 1, comfort: 1 }),
+          light('Let’s take a break from the sketch.', 'suggested taking a break from the sketch', 'Good idea. The tilted table can wait while we finish our drinks.'),
         ],
       },
       change: {
         subject: 'Mina tries turning a stray pencil line into the shadow of a cup while keeping ownership of the sketch',
-        intro: 'I could turn it into the cup’s shadow. I want to try that, though I don’t want to chase every mark until nothing of mine remains.',
+        intro: 'Maybe I could turn it into the cup’s shadow. I like trying new ideas, but I don’t want to erase every surprise.',
         reactions: [
-          option('agency', 'Try it if it feels like your choice.', 'respected Mina’s ownership of the sketch',
-            'It does. Thanks for leaving the decision with me; suggestions feel easier when they aren’t instructions.', { trust: 1 }),
-          option('original', 'I think the first version has more warmth.', 'preferred the warmth of the original version',
-            'I still want to try the shadow. I like that we can see the page differently without either of us having to win.', { trust: 1 }),
+          option('agency', 'The shadow could work. It’s your call.', 'respected Mina’s ownership of the sketch',
+            'I think I’ll try it. Thanks for offering an idea without taking the pencil out of my hand.', { trust: 1 }),
+          option('original', 'I liked the line as it was.', 'preferred the original line',
+            'I can see why. I’m curious about the shadow, though, so I’d like to try it before deciding.', { trust: 1 }),
         ],
         endings: () => [
-          option('compare', 'Let’s keep both versions on the page.', 'suggested keeping both versions',
-            'I’ve drawn the shadow beside the first attempt. Keeping both lets me see what changed without erasing where I started.', { trust: 1, comfort: 1 }),
-          light('I’ll stop after this small shadow. The sketch can wait; our drinks and a quiet break are enough for now.'),
+          option('compare', 'I’d like to see where you take it.', 'supported Mina trying her idea',
+            'I’ll try the shadow alongside the first line. I like having room to experiment without losing the original.', { trust: 1, comfort: 1 }),
+          light('Let’s finish our drinks first.', 'suggested finishing their drinks', 'Good idea. Our drinks are getting cold while I debate this one line.'),
         ],
       },
     },
-    closing: 'I’m glad you shared your sketch with me.',
-    goodbye: { open: 'I’m glad I did. Your view gave me something to work with, and the page still feels like mine.', light: 'Thanks for the easy company. I’ll let the sketch rest and enjoy this break.', strained: 'Thanks for looking with me. I’ll spend a little quiet time with the page now.' },
+    finishChoices: () => [
+      { text: 'I liked seeing your take on this place.', reply: 'I liked hearing yours too. See you around the café.' },
+      { text: 'I’ll leave you with your sketch. See you.', reply: 'See you! I’ll give the page another look.' },
+    ],
   },
 }

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { characters } from '../src/characters/roster.js'
 import { createPersona } from '../src/characters/personas.js'
-import { initialSocialState, socialReducer, relationshipFor, requestIdFor } from '../src/characters/relationships.js'
+import { initialSocialState, socialReducer, relationshipFor, requestIdFor, friendshipLabel, friendshipMilestones, friendshipProgress } from '../src/characters/relationships.js'
 import { MAX_CONVERSATION_LINES } from '../src/characters/dialogueContract.js'
 
 let sequence = 0
@@ -74,7 +74,7 @@ test('every visit settles its goal and concludes within ten lines, including the
     assert.equal(state.encounter.transcript.length, 3 + i * 2)
     assert.equal(relationshipFor(state, 'jane').friendship, 0)
   }
-  assert.match(state.encounter.outcome, /share a taste.*different tastes.*interest in Jane/)
+  assert.match(state.encounter.outcome, /share a taste.*Jane’s warning.*interest in Jane/)
   state = receive(reply(state))
   assert.equal(state.encounter.finished, true)
   assert.equal(state.encounter.transcript.length, 9)
@@ -134,4 +134,67 @@ test('optional romance is part of the closing exchange and cannot extend the vis
   assert.equal(declined.encounter.finished, true)
   const mina = finish(start(profile(), 0, 'mina'), 1, { acceptsDate: true })
   assert.equal(relationshipFor(mina, 'mina').romantic, false)
+})
+
+test('relationship journal shows actual changes and replies only after a successful ending', () => {
+  let state = receive(start(profile()))
+  for (let i = 0; i < 3; i++) {
+    state = receive(reply(state), { line: `A specific reaction to choice ${i + 1}.` })
+    assert.equal(relationshipFor(state, 'jane').lastVisit, null)
+  }
+  state = receive(reply(state))
+  const journal = relationshipFor(state, 'jane').lastVisit
+  assert.deepEqual(journal.changes, { friendship: 10, trust: 2, comfort: 1 })
+  assert.equal(journal.levelBefore, 1)
+  assert.equal(journal.levelAfter, 2)
+  assert.equal(journal.choices.length, 3)
+  assert.deepEqual(journal.choices.map((choice) => choice.reaction), [
+    'A specific reaction to choice 1.', 'A specific reaction to choice 2.', 'A specific reaction to choice 3.',
+  ])
+  assert.equal(journal.choices[0].text, state.encounter.transcript[1].text)
+  assert.deepEqual(journal.choices[1].effects, { trust: 1, comfort: 0 })
+  assert.equal(relationshipFor(leave(receive(start(leave(state)))), 'jane').lastVisit, journal)
+  state = finish(start(leave(state)))
+  assert.equal(relationshipFor(state, 'jane').lastVisit.earned, false)
+  assert.equal(relationshipFor(state, 'jane').lastVisit.levelBefore, 2)
+  assert.equal(relationshipFor(state, 'jane').lastVisit.levelAfter, 2)
+  assert.deepEqual(relationshipFor(state, 'jane').lastVisit.changes, { friendship: 0, trust: 0, comfort: 0 })
+})
+
+test('relationship journal reports negative trust, score caps, and explicit romance outcomes honestly', () => {
+  let state = receive(start(profile()))
+  state = receive(reply(state))
+  state = receive(reply(state, 1))
+  state = receive(reply(state, 1))
+  state = receive(reply(state))
+  assert.deepEqual(relationshipFor(state, 'jane').lastVisit.changes, { friendship: 10, trust: -1, comfort: 1 })
+  const capped = { ...profile(), relationships: { jane: { friendship: 95, trust: 99, comfort: 100 } } }
+  assert.deepEqual(relationshipFor(finish(start(capped)), 'jane').lastVisit.changes, { friendship: 5, trust: 1, comfort: 0 })
+  const familiar = leave(finish(start(profile())))
+  for (const acceptsDate of [true, false]) {
+    const dated = finish(start(familiar, 1), 1, { acceptsDate })
+    assert.equal(relationshipFor(dated, 'jane').lastVisit.romance, acceptsDate ? 'accepted' : 'declined')
+  }
+})
+
+test('visible friendship milestones match the earned relationship labels at every boundary', () => {
+  assert.deepEqual(friendshipMilestones.map(({ score }) => score), [0, 10, 20, 40])
+  for (const [score, expected] of [[0, 'Not met yet'], [9, 'Not met yet'], [10, 'Acquaintance'], [19, 'Acquaintance'], [20, 'Friend'], [39, 'Friend'], [40, 'Close friend'], [100, 'Close friend']]) {
+    assert.equal(friendshipLabel(score), expected)
+  }
+})
+
+test('friendship levels show progress within each level and finish at the highest level', () => {
+  for (const [score, level, earned, needed, remaining, percent] of [
+    [0, 1, 0, 10, 10, 0], [9, 1, 9, 10, 1, 90],
+    [10, 2, 0, 10, 10, 0], [19, 2, 9, 10, 1, 90],
+    [20, 3, 0, 20, 20, 0], [30, 3, 10, 20, 10, 50], [39, 3, 19, 20, 1, 95],
+    [40, 4, 0, 0, 0, 100], [100, 4, 60, 0, 0, 100],
+  ]) {
+    const progress = friendshipProgress(score)
+    assert.deepEqual([progress.level, progress.earned, progress.needed, progress.remaining, progress.percent], [level, earned, needed, remaining, percent])
+    assert.equal(progress.next?.level ?? null, level === 4 ? null : level + 1)
+  }
+  assert.equal(friendshipProgress(-5).total, 0)
+  assert.equal(friendshipProgress(120).total, 100)
 })

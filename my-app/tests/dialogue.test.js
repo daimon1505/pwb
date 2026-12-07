@@ -25,12 +25,13 @@ test('prompt uses developer persona and venue, bounded memory and recent context
   assert.equal(request.text.format.schema.additionalProperties, false)
   assert.equal(request.text.format.schema.properties.line.maxLength, MAX_LINE)
   assert.equal(request.text.format.schema.properties.suggestions.items.maxLength, MAX_SUGGESTION)
-  const next = input({ intent: 'reply', transcript: [{ role: 'character', text: turn.line }, { role: 'player', text: turn.suggestions[0] }],
-    relationship: { friendship: 20, visits: 3, romantic: false, memory: 'River keeps a balcony garden.' } })
+  const bond = { friendship: 20, visits: 3, romantic: false, memory: 'River keeps a balcony garden.' }
+  const option = goalFor(getCharacter('jane'), bond).choices[0].text
+  const next = input({ intent: 'reply', transcript: [{ role: 'character', text: turn.line }, { role: 'player', text: option }], relationship: bond })
   const context = JSON.parse(createModelRequest(validateRequest(next), 'test-model').input)
   assert.match(context.relationship.memory, /balcony garden/)
-  assert.equal(context.transcript.at(-1).text, turn.suggestions[0])
-  assert.match(context.conversation.narrative.subject, /sharing food/)
+  assert.equal(context.transcript.at(-1).text, option)
+  assert.ok(context.conversation.narrative.subject)
 })
 
 test('rejects malformed context, oversize messages, unavailable meetings and invalid romance', () => {

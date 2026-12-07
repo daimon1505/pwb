@@ -1,0 +1,12 @@
+.game-guidance { display: flex; align-items: center; gap: 13px; margin-top: 14px; padding: 13px 15px; border: 1px solid #dcc7e4; border-radius: 12px; background: linear-gradient(110deg, #f8edf8, #fff8ef); color: #55415e; box-shadow: 0 4px 15px #795b7e12; }
+.guidance-symbol { display: grid; place-items: center; flex: 0 0 32px; height: 32px; border-radius: 10px; background: #e9d8f1; color: #79548c; font-size: 19px; }
+.guidance-copy { flex: 1; min-width: 0; }
+.guidance-copy > span { display: block; color: #916a92; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.guidance-copy > strong { display: block; margin-top: 2px; font-size: 15px; }
+.guidance-copy > p { margin: 3px 0 0; color: #756679; font-size: 14px; line-height: 1.5; }
+.guidance-copy > .guidance-feedback { color: #71547b; font-weight: 700; }
+.guidance-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.guidance-actions button { border: 0; border-radius: 8px; background: #805f90; color: white; padding: 9px 12px; font: 600 13px var(--sans); cursor: pointer; }
+.guidance-actions .guidance-house { background: transparent; color: #76577c; }
+.guidance-actions button:hover { filter: brightness(.94); }
+@media (max-width: 950px) { .game-guidance { flex-wrap: wrap; } .guidance-copy { flex-basis: calc(100% - 50px); } .guidance-actions { margin-left: 45px; } }
