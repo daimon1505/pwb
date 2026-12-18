@@ -319,8 +319,8 @@ High voxel density can reveal patchiness from small voxel gaps, overlapping stre
 - Collapsing a section does not pause its simulation or clear settings.
 - Settings and progress persist while switching views in the current page session.
 - There is no world save/load or cross-session simulation persistence. Reloading the page returns world state to defaults.
-- Email/password account creation, sign-in, and sign-out are available through Firebase. A basic user profile may be created on sign-in; it does not save the world.
-- Exploration is not gated by signing in.
+- The Firebase Hosting build and the single-file edition both support guest play and run the authored conversations in the browser. Only local development can use a configured AI provider.
+- Optional Firebase Authentication requires a separate web configuration. Even when enabled, account profiles do not save the world.
 - WebGL is required for the rendered scenes; a fallback message appears if a renderer cannot be created.
 - Weather is a simplified procedural model. There is no full fluid simulation, real-world forecast, terrain erosion, or plant ecology.
 

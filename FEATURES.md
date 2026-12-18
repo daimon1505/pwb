@@ -19,10 +19,10 @@ A light, pastel, shoujo-inspired worldbuilding prototype built with React, Vite,
 - Voxel-density and render-resolution sliders.
 - Distance-driven and ambient-occlusion shader options.
 - Collapsible control sections.
-- Firebase email/password authentication and basic user profiles.
+- Optional Firebase email/password authentication and basic user profiles.
 - Player name and appearance, developer-curated neighbors, shared activities, brief branching conversations, friendship, and optional romantic interest.
 
-The neighborhood is constructed procedurally from a fixed layout. This is an exploration and simulation prototype; extended NPC stories, quests, shopping, and free movement inside shops are not implemented. Three indoor encounters with generated dialogue are available through their neighborhood buildings.
+The neighborhood is constructed procedurally from a fixed layout. This is an exploration and simulation prototype; extended NPC stories, quests, shopping, and free movement inside shops are not implemented. The browser build assembles three indoor encounters from authored scenes. Optional AI wording is available on a local development server.
 
 ## Characters and relationships
 
@@ -35,25 +35,23 @@ Use the right-side tabs to switch between **World building** and **Characters & 
 
 Click a meeting building or its rooftop marker, or use the character’s activity card in the story tab. The main game frame opens a visual-novel-style scene: the neighbor sits across a table from you inside the location, and your voxel portrait sits at the left of a translucent dialogue box along the bottom. Read dialogue, choose a response, and use **Continue** to move from your spoken reply to theirs. **Conversation history** opens the transcript inside the same frame. Completing an activity adds friendship once per character per simulated day; leaving early does not. The calendar pauses until you leave the story scene, including its closing dialogue. You can switch sidebar tabs during a conversation; world controls stay paused until you return. After one previous shared activity, Jane and Theo can accept an optional date invitation. Mina's route is friendship-only. Romance always requires your explicit choice.
 
-Revisit anytime for a new conversation; use **+1 day** for another friendship reward. Resolve three choices toward the visible goal, then choose a closing response. Every completed visit ends in nine spoken lines, counting both speakers, with no further options. Relationships and player identity survive switching between room and neighborhood, but reset on reload. Dialogue uses stable random personalities and compact shared memories. Two game-controlled options at each beat shape a small story: different tastes with Jane, interpretations of a passage with Theo, or an imperfect sketch with Mina. Choices affect trust and comfort; respectful disagreement and boundaries are valid responses. The closing screen records the perspectives and ending. Scores apply once per day, while later visits still update memories and tentative impressions. There is no typing box. Connect a local OpenAI key using the [dialogue setup](my-app/docs/DIALOGUE.md); without it, scenes use a clearly labeled offline demo with finite authored story scenes. Configured-provider failures show a retry control. Players cannot edit the cast; developers curate it in [the roster](my-app/src/characters/roster.js), following the [character guide](my-app/docs/CHARACTERS.md).
+Revisit anytime for a new conversation; use **+1 day** for another friendship reward. Resolve three choices toward the visible goal, then choose a closing response. Every completed visit ends in nine spoken lines, counting both speakers, with no further options. Relationships and player identity survive switching between room and neighborhood, but reset on reload. Dialogue uses stable random personalities and compact shared memories. Two game-controlled options at each beat shape a small story: different tastes with Jane, interpretations of a passage with Theo, or an imperfect sketch with Mina. Choices affect trust and comfort; respectful disagreement and boundaries are valid responses. The closing screen records the perspectives and ending. Scores apply once per day, while later visits still update memories and tentative impressions. There is no typing box. The published build uses the labeled offline demo. To try model-generated wording locally with `npm run dev`, follow the [dialogue setup](my-app/docs/DIALOGUE.md). Configured-provider failures show a retry control. Players cannot edit the cast; developers curate it in [the roster](my-app/src/characters/roster.js), following the [character guide](my-app/docs/CHARACTERS.md).
 
 ## Run locally
 
-### Requirements
-
-- Node.js 20.19+ within the 20.x series, or Node.js 22.12+ (as required by the installed Vite version).
-- npm.
-- A browser with WebGL support.
-- Firebase web-app configuration for the current startup code, which initializes Firebase unconditionally.
-
-From the repository root:
+Use Node.js 24 or newer, npm, and a browser with WebGL support. Guest play works without an environment file, account, or API key. Run the following commands from the repository root.
 
 ```sh
 cd my-app
 npm ci
+npm run dev
 ```
 
-Create `.env.local` inside `my-app` using your Firebase web-app configuration:
+Open the URL printed by Vite, normally `http://localhost:5173`. Restart Vite after changing environment variables.
+
+### Optional Firebase accounts
+
+To enable sign-in, create `.env.local` in `my-app` with your own Firebase web configuration.
 
 ```dotenv
 VITE_FIREBASE_API_KEY=your-web-api-key
@@ -67,14 +65,6 @@ VITE_FIREBASE_APP_ID=your-web-app-id
 Use the values supplied by your Firebase project. `.env.local` is ignored by Git. `VITE_` values are included in the browser bundle; do not put service-account credentials or other server secrets in them.
 
 For account features, enable Email/Password sign-in, authorize your local development hostname in Firebase Authentication, and configure Firestore access for the user profile documents. The app also initializes a Storage client, although file uploads are not part of the current world interface.
-
-Start the development server:
-
-```sh
-npm run dev
-```
-
-Open the URL printed by Vite, normally `http://localhost:5173`. Restart Vite after changing environment variables. Exploring the world does not require signing in, but the current app still needs valid Firebase configuration to initialize.
 
 ## Controls
 
@@ -161,6 +151,7 @@ Run these from `my-app`:
 ```sh
 npm run dev      # Development server
 npm run build    # Production output in dist/
+npm run build:offline  # Standalone guest game in offline/
 npm run preview  # Serve the production build locally
 npm run lint     # ESLint across the project
 npm test         # Character dialogue and relationship rules
@@ -168,7 +159,7 @@ npm test         # Character dialogue and relationship rules
 
 `npm test` runs the character dialogue and relationship tests. The build currently emits a large-bundle advisory. Full-project lint has previously reported unused variables and empty catch blocks in the legacy `my-app/src/GeoCanvas.jsx`; it is not used by the current world interface.
 
-`my-app/firebase.json` configures Firebase Hosting to serve `dist/` with an SPA fallback to `index.html`. Building does not deploy the site.
+`my-app/firebase.json` configures Firebase Hosting to serve `dist/` with an SPA fallback to `index.html`. See [the deployment instructions](README.md#publish-to-firebase-hosting) to publish a build.
 
 ## Project structure
 

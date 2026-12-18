@@ -20,7 +20,9 @@ You can play now with `OPENAI_API_KEY` left blank. To enable AI conversations la
 4. Run `npm run dev` and open the local address. Restart the server after changing environment values.
 5. Create your player, visit a neighbor, choose a response, and select **Continue**. Make three decisions toward the displayed objective, then choose a closing response. The character’s final reply concludes the visit and shows your chosen result.
 
-`npm run build` followed by `npm run preview` also connects the local endpoint. The example Firebase values let you preview without accounts; replace them with your own Firebase web configuration to enable sign-in.
+`npm run build` followed by `npm run preview` runs the same static version as a public website. Visits and texts use the authored scenes in the browser, even if a local OpenAI key exists. Guest play needs no environment file. Add your own Firebase web configuration only if you want to enable accounts.
+
+Firebase Hosting serves `dist/` using the project's `firebase.json`. For a separate, portable copy, run `npm run build:offline` in `my-app` and open `offline/Your-Pixel-World.html` in a desktop browser with WebGL. This file embeds the game, disables external connections, and does not load local account settings.
 
 **Never use `VITE_OPENAI_API_KEY`.** The key is read only by the Node middleware in `vite.config.js`, not included in React or the built browser assets. `.env.local` is ignored by Git.
 
@@ -33,7 +35,7 @@ You can play now with `OPENAI_API_KEY` left blank. To enable AI conversations la
 - `server/conversationScenarios.js` keeps the discussion grounded in the meal, fictional book, or café sketch without requiring another question at every turn.
 - `server/offlineDialogue.js` provides the no-key demo: branch-specific reactions, brief endings, bounded memory, and optional romance. It makes no external calls and is exempt from paid-provider quotas. This is reusable scripted material, not an offline language model.
 - `server/dialogue.js` sends the profile and scene to the [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create), using [structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs) for a line, the supplied options, a compact memory, and date acceptance. The server always replaces returned options with the authoritative goal choices and includes the concrete outcome in memory. The default [GPT-5.4 Mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini) supports this format.
-- `server/middleware.js` provides the same `/api/dialogue` route in development and local build previews. It validates input, bounds request size, reuses identical requests for five minutes, and limits calls to 30 per minute and three concurrent generations.
+- `server/middleware.js` provides `/api/dialogue` during local development. It validates input, bounds request size, reuses identical requests for five minutes, and limits calls to 30 per minute and three concurrent generations.
 - `StoryFrame.jsx` displays the player's selected option, waits for the response, then reveals it with **Continue**. History hides that response until it has been read. Loading, retry, and leave controls remain available.
 - `relationships.js` applies game rules. The first completed visit per character per day adds 10 friendship points and the selected choices' trust/comfort effects. Trust starts at zero and is bounded to −100…100; comfort starts at zero and is bounded to 0…100. Revisits can update memories and impressions without farming scores. Leaving early or retrying does not award effects. An explicit eligible date invitation plus acceptance enables mutual interest separately.
 
@@ -45,11 +47,11 @@ The short transcript, a running memory of at most 1,200 characters, and a separa
 
 ## Connection and deployment limits
 
-With no key configured, scenes automatically use the labeled **Offline demo**. If a key is configured but the provider fails, the game shows an error and **Try again**; it does not silently change modes. This demo still runs through the local game server. Leaving cancels the browser request; a server generation already in progress may finish and be billed, but its result cannot update a closed scene.
+Production builds run the labeled **Offline demo** entirely in the browser. They use the same request validation and authored scene generator as local development without a key. During `npm run dev`, a configured key enables model calls. A provider failure shows an error and **Try again**. Leaving cancels the browser request. A server generation already in progress may finish and be billed, but its result cannot update a closed scene.
 
 This endpoint is intentionally restricted to loopback connections and matching local origins. No CORS access is granted. It is a **local prototype**, not an authenticated public backend. Publishing the static Firebase build does not deploy the dialogue endpoint. Before making generated dialogue public, add a separately hosted backend with server-verified user authentication, per-user spending limits, and corresponding hosting routes. Do not expose the Vite development server publicly.
 
-In OpenAI mode, player names, selected dialogue, relationship context, and memory are sent to OpenAI when a conversation is generated. Offline demo turns stay on the local server. Requests use `store: false`; the app does not write conversations to a server database or log them. OpenAI's applicable API data policies still apply.
+In OpenAI mode, player names, selected dialogue, relationship context, and memory are sent to OpenAI when a conversation is generated. Offline demo turns stay in the browser in production and on the local server in development. Provider requests use `store: false`. The app does not write conversations to a server database or log them. OpenAI's applicable API data policies still apply.
 
 ## Verify
 

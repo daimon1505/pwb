@@ -4,6 +4,7 @@
 .claude/
 .agents/
 .snapshots/
+/Submission/
 
 # Dependencies and generated builds
 node_modules/

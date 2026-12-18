@@ -215,6 +215,7 @@ async function handleAuthentication(action) {
 }
 
 useEffect(() => {
+  if (!auth) return
   const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
     setUser(currentUser)
 
@@ -332,11 +333,11 @@ useEffect(() => {
         <div><p className="eyebrow">Small worlds / 01</p><h1>Your Pixel World</h1></div>
         <div className="header-actions"><span className="status-pill">
         <i />
-        {user ? `Signed in as ${user.email}` : 'Not signed in'}
+        {user ? `Signed in as ${user.email}` : auth ? 'Not signed in' : 'Guest · Progress resets on reload'}
       </span></div>
         
       </header>
-      <section className="auth-panel">
+      {auth && <section className="auth-panel">
   {user ? (
     <button
       type="button"
@@ -386,7 +387,7 @@ useEffect(() => {
 
   {authBusy && <p>Working…</p>}
   {authError && <p role="alert">{authError}</p>}
-</section>
+</section>}
       <div className="app-body">
         <main className="canvas-area">
           <div className="canvas-heading"><div><span className="section-label">{treeActive ? 'Behind your little world' : 'Your little world'}</span><strong>{treeActive ? 'Dialogue tree viewer' : social.encounter ? social.encounter.channel === 'text' ? `Messages · ${getCharacter(social.encounter.characterId).name}` : getCharacter(social.encounter.characterId).location : view === 'room' ? 'Your room' : 'Your neighborhood'}</strong></div><span className="resolution-readout">{treeActive ? 'Debug preview · Game clock paused' : `${season.name} · ${timeOfDay}`}</span></div>

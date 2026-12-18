@@ -7,8 +7,23 @@ import { friendshipLabel, friendshipProgress, relationshipFor, requestIdFor, thr
 import { MessageHistory } from './PhoneInbox.jsx'
 import { CONTEXT_LINES, MAX_CONVERSATION_LINES, validDialogue } from './characters/dialogueContract.js'
 import { goalChoices, goalDecisions, goalFor } from './characters/conversationGoals.js'
+import { validateRequest } from '../server/dialogue.js'
+import { generateOfflineDialogue } from '../server/offlineDialogue.js'
 import './StoryFrame.css'
 import './Phone.css'
+
+async function requestDialogue(body, signal) {
+  // Static hosts have no API route. Use the same validated scenes as no-key development.
+  if (import.meta.env.PROD) return generateOfflineDialogue(validateRequest(JSON.parse(body)))
+  const response = await fetch('/api/dialogue', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PWB-Dialogue': '1' },
+    body, signal: AbortSignal.any([signal, AbortSignal.timeout(45000)]),
+  })
+  if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Conversations aren’t available here yet. Please try again from the local game preview.')
+  const result = await response.json().catch(() => null)
+  if (!response.ok) throw new Error(typeof result?.message === 'string' ? result.message : 'Conversations aren’t available here yet. Please try again from the local game preview.')
+  return result
+}
 
 export default function StoryFrame({ state, dispatch, onLeave, onSound }) {
   const encounter = state.encounter
@@ -40,13 +55,7 @@ export default function StoryFrame({ state, dispatch, onLeave, onSound }) {
     const controller = new AbortController()
     async function getReply() {
       try {
-        const response = await fetch('/api/dialogue', {
-          method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PWB-Dialogue': '1' },
-          body, signal: AbortSignal.any([controller.signal, AbortSignal.timeout(45000)]),
-        })
-        if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Conversations aren’t available here yet. Please try again from the local game preview.')
-        const result = await response.json().catch(() => null)
-        if (!response.ok) throw new Error(typeof result?.message === 'string' ? result.message : 'Conversations aren’t available here yet. Please try again from the local game preview.')
+        const result = await requestDialogue(body, controller.signal)
         if (!validDialogue(result)) throw new Error('That reply didn’t come through clearly. Please try again.')
         if (!controller.signal.aborted) dispatch({ type: 'dialogue-success', requestId, attempt, result })
       } catch (error) {

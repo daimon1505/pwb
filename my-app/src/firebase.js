@@ -12,8 +12,10 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 }
 
-const app = initializeApp(firebaseConfig)
+// A fresh checkout and the example configuration both support guest play.
+const app = firebaseConfig.apiKey && firebaseConfig.apiKey !== 'demo-local-preview' && firebaseConfig.projectId
+  ? initializeApp(firebaseConfig) : null
 
-export const auth = getAuth(app)
-export const db = getFirestore(app)
-export const storage = getStorage(app)
+export const auth = app && getAuth(app)
+export const db = app && getFirestore(app)
+export const storage = app && getStorage(app)
